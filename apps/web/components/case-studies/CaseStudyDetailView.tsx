@@ -4,6 +4,7 @@ import { CmsMediaImage } from "@/components/sections/section-utils";
 import { Breadcrumbs } from "@/components/seo";
 import { Badge, ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { BreadcrumbItem, CmsCaseStudy } from "@/types/cms";
 
 export interface CaseStudyDetailViewProps {
@@ -72,6 +73,7 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                   <ButtonLink
                     href={primaryCta.url}
                     variant={primaryCta.variant || "primary"}
+                    {...buildCtaTrackingProps(primaryCta, "case-study-hero", caseStudy.slug)}
                   >
                     {primaryCta.label}
                   </ButtonLink>
@@ -80,6 +82,7 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                   <ButtonLink
                     href={secondaryCta.url}
                     variant={secondaryCta.variant || "secondary"}
+                    {...buildCtaTrackingProps(secondaryCta, "case-study-hero", caseStudy.slug)}
                   >
                     {secondaryCta.label}
                   </ButtonLink>

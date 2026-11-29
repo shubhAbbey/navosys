@@ -13,6 +13,7 @@ import { seedIndustries } from './bootstrap/seed-p14';
 import { seedCaseStudies } from './bootstrap/seed-p15';
 import { seedInsightsArticles } from './bootstrap/seed-p16';
 import { seedContactAndLeadSystem } from './bootstrap/seed-p17';
+import { seedConversionAudit } from './bootstrap/seed-p18';
 
 export default {
   register(/* { strapi }: { strapi: Core.Strapi } */) {},
@@ -32,5 +33,6 @@ export default {
     await seedCaseStudies(strapi);
     await seedInsightsArticles(strapi);
     await seedContactAndLeadSystem(strapi);
+    await seedConversionAudit(strapi);
   },
 };

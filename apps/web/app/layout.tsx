@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Footer, Header } from "@/components/layout";
+import { Footer, Header, StickyConversionBar } from "@/components/layout";
 import { getGlobalLayoutData } from "@/lib/strapi/global";
 import "../styles/globals.css";
 
@@ -42,6 +42,11 @@ export default async function RootLayout({
         <Header layout={layout} />
         <div className="flex-1">{children}</div>
         <Footer layout={layout} />
+        <StickyConversionBar
+          config={layout.global.conversionConfig}
+          fallbackPrimaryCta={layout.global.primaryCta}
+          fallbackSecondaryCta={layout.global.secondaryCta}
+        />
       </body>
     </html>
   );

@@ -755,6 +755,10 @@ export interface ApiGlobalSettingGlobalSetting extends Struct.SingleTypeSchema {
     contactEmail: Schema.Attribute.Email;
     contactLocation: Schema.Attribute.String;
     contactPhone: Schema.Attribute.String;
+    conversionConfig: Schema.Attribute.Component<
+      'shared.conversion-config',
+      false
+    >;
     copyrightText: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -993,6 +997,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
         'insights_overview',
         'contact',
         'legal',
+        'careers',
       ]
     > &
       Schema.Attribute.Required &

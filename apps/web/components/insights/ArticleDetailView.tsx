@@ -4,6 +4,7 @@ import { CmsMediaImage } from "@/components/sections/section-utils";
 import { Breadcrumbs } from "@/components/seo";
 import { Badge, ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { BreadcrumbItem, CmsArticle } from "@/types/cms";
 
 export interface ArticleDetailViewProps {
@@ -91,6 +92,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                   <ButtonLink
                     href={primaryCta.url}
                     variant={primaryCta.variant || "primary"}
+                    {...buildCtaTrackingProps(primaryCta, "article-hero", article.slug)}
                   >
                     {primaryCta.label}
                   </ButtonLink>
@@ -99,6 +101,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                   <ButtonLink
                     href={secondaryCta.url}
                     variant={secondaryCta.variant || "secondary"}
+                    {...buildCtaTrackingProps(secondaryCta, "article-hero", article.slug)}
                   >
                     {secondaryCta.label}
                   </ButtonLink>

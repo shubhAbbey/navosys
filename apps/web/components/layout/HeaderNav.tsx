@@ -11,6 +11,7 @@ import {
   MinusIcon,
   PlusIcon,
 } from "@/components/ui";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { CmsCta, CmsNavItem } from "@/types/cms";
 
 export interface HeaderNavProps {
@@ -216,6 +217,7 @@ export function HeaderNav({
             href={secondaryCta.url}
             variant={secondaryCta.variant || "secondary"}
             size="sm"
+            {...buildCtaTrackingProps(secondaryCta, "header-desktop")}
           >
             {secondaryCta.label}
           </ButtonLink>
@@ -225,6 +227,7 @@ export function HeaderNav({
             href={primaryCta.url}
             variant={primaryCta.variant || "primary"}
             size="sm"
+            {...buildCtaTrackingProps(primaryCta, "header-desktop")}
           >
             {primaryCta.label}
           </ButtonLink>
@@ -339,6 +342,7 @@ export function HeaderNav({
                   size="md"
                   className="w-full sm:flex-1"
                   onClick={() => setMobileOpen(false)}
+                  {...buildCtaTrackingProps(secondaryCta, "header-mobile")}
                 >
                   {secondaryCta.label}
                 </ButtonLink>
@@ -350,6 +354,7 @@ export function HeaderNav({
                   size="md"
                   className="w-full sm:flex-1"
                   onClick={() => setMobileOpen(false)}
+                  {...buildCtaTrackingProps(primaryCta, "header-mobile")}
                 >
                   {primaryCta.label}
                 </ButtonLink>

@@ -17,6 +17,7 @@ import {
   Text,
 } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import {
   SERVICE_PILLAR_META,
   type BreadcrumbItem,
@@ -81,6 +82,7 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
                   <ButtonLink
                     href={primaryCta.url}
                     variant={primaryCta.variant || "primary"}
+                    {...buildCtaTrackingProps(primaryCta, "service-hero", service.slug)}
                   >
                     {primaryCta.label}
                   </ButtonLink>
@@ -89,6 +91,7 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
                   <ButtonLink
                     href={secondaryCta.url}
                     variant={secondaryCta.variant || "secondary"}
+                    {...buildCtaTrackingProps(secondaryCta, "service-hero", service.slug)}
                   >
                     {secondaryCta.label}
                   </ButtonLink>

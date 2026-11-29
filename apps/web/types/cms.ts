@@ -30,6 +30,21 @@ export interface CmsCta {
   url: string;
   variant: CmsCtaVariant;
   isVisible: boolean;
+  trackingId?: string | null;
+}
+
+export interface CmsConversionConfig {
+  stickyEnabled: boolean;
+  mobileBarEnabled: boolean;
+  dismissible: boolean;
+  scrollThresholdPx: number;
+  eyebrow: string | null;
+  headline: string | null;
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  excludedPaths: string[];
+  excludedPageTypes: string[];
+  enableOverviewEndCta: boolean;
 }
 
 export interface CmsAnnouncement {
@@ -102,6 +117,7 @@ export interface GlobalSettings {
   legalLinks: CmsLink[];
   defaultSeoTitle: string | null;
   defaultSeoDescription: string | null;
+  conversionConfig?: CmsConversionConfig | null;
 }
 
 export interface NavigationMenu {
@@ -146,7 +162,8 @@ export type CmsPageType =
   | "case_studies_overview"
   | "insights_overview"
   | "contact"
-  | "legal";
+  | "legal"
+  | "careers";
 
 export interface CmsPageParentRef {
   id?: number;

@@ -4,6 +4,7 @@ import { CmsMediaImage } from "@/components/sections/section-utils";
 import { Breadcrumbs } from "@/components/seo";
 import { Badge, ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { BreadcrumbItem, CmsIndustry } from "@/types/cms";
 
 export interface IndustryDetailViewProps {
@@ -63,6 +64,7 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
                   <ButtonLink
                     href={primaryCta.url}
                     variant={primaryCta.variant || "primary"}
+                    {...buildCtaTrackingProps(primaryCta, "industry-hero", industry.slug)}
                   >
                     {primaryCta.label}
                   </ButtonLink>
@@ -71,6 +73,7 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
                   <ButtonLink
                     href={secondaryCta.url}
                     variant={secondaryCta.variant || "secondary"}
+                    {...buildCtaTrackingProps(secondaryCta, "industry-hero", industry.slug)}
                   >
                     {secondaryCta.label}
                   </ButtonLink>

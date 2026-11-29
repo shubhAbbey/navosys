@@ -9,7 +9,7 @@ import {
 import { LeadCaptureForm } from "@/components/forms";
 import { IndustriesCatalog, IndustryDetailView } from "@/components/industries";
 import { ArticleDetailView, InsightsCatalog } from "@/components/insights";
-import { SectionRenderer } from "@/components/sections";
+import { CtaBannerSection, SectionRenderer } from "@/components/sections";
 import { Breadcrumbs, StructuredData } from "@/components/seo";
 import { ServiceDetailView, ServicesCatalog } from "@/components/services";
 import {
@@ -21,6 +21,10 @@ import {
   Section,
   Text,
 } from "@/components/ui";
+import {
+  hasExplicitConversionSection,
+  shouldSuppressConversionUi,
+} from "@/lib/conversion/cta-audit";
 import {
   buildPageMetadata,
   buildPageStructuredData,
@@ -61,7 +65,7 @@ import {
   getPublishedServiceByPath,
 } from "@/lib/strapi/services";
 import { normalizeLeadPrefill } from "@/lib/validation/leads";
-import type { BreadcrumbItem, CmsPage } from "@/types/cms";
+import type { BreadcrumbItem, CmsPage, SiteLayoutData } from "@/types/cms";
 
 export const revalidate = 60;
 
@@ -184,13 +188,26 @@ function renderOverviewWithCatalog(
   page: CmsPage,
   breadcrumbs: BreadcrumbItem[],
   structuredData: Record<string, unknown>,
-  catalog: ReactNode
+  catalog: ReactNode,
+  global: SiteLayoutData["global"]
 ) {
   const sortedSections = [...(page.sections ?? [])]
     .filter((section) => section.isVisible !== false)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   const topSections = sortedSections.filter((s) => (s.sortOrder ?? 0) < 50);
   const bottomSections = sortedSections.filter((s) => (s.sortOrder ?? 0) >= 50);
+
+  const conversionConfig = global.conversionConfig;
+  const suppressConversion = shouldSuppressConversionUi({
+    pathname: page.fullPath,
+    pageType: page.pageType,
+    excludedPaths: conversionConfig?.excludedPaths,
+    excludedPageTypes: conversionConfig?.excludedPageTypes,
+  });
+  const shouldInjectEndCta =
+    !suppressConversion &&
+    (conversionConfig?.enableOverviewEndCta ?? true) &&
+    !hasExplicitConversionSection(sortedSections);
 
   return (
     <main id="main-content" className="bg-canvas text-navy">
@@ -205,6 +222,21 @@ function renderOverviewWithCatalog(
       <SectionRenderer sections={topSections} />
       {catalog}
       <SectionRenderer sections={bottomSections} />
+      {shouldInjectEndCta ? (
+        <CtaBannerSection
+          section={{
+            __component: "sections.cta-banner",
+            eyebrow: "Next Steps",
+            heading: "Ready to Scope Your Engineering Initiative?",
+            body: "Request a tailored project estimate or schedule an engineering consultation with NAVOSYS.",
+            variant: "footer_cta",
+            primaryCta: global.primaryCta,
+            secondaryCta: global.secondaryCta,
+            surface: "navy",
+            spacing: "default",
+          }}
+        />
+      ) : null}
     </main>
   );
 }
@@ -395,7 +427,8 @@ export default async function CmsCatchAllPage({
       page,
       breadcrumbs,
       structuredData,
-      <ServicesCatalog services={services} />
+      <ServicesCatalog services={services} />,
+      layout.global
     );
   }
 
@@ -405,7 +438,8 @@ export default async function CmsCatchAllPage({
       page,
       breadcrumbs,
       structuredData,
-      <IndustriesCatalog industries={industries} />
+      <IndustriesCatalog industries={industries} />,
+      layout.global
     );
   }
 
@@ -415,7 +449,8 @@ export default async function CmsCatchAllPage({
       page,
       breadcrumbs,
       structuredData,
-      <CaseStudiesCatalog caseStudies={caseStudies} />
+      <CaseStudiesCatalog caseStudies={caseStudies} />,
+      layout.global
     );
   }
 
@@ -443,7 +478,8 @@ export default async function CmsCatchAllPage({
         tags={filterMeta.tags}
         activeFilters={{ q, category, tag }}
         pagination={pagination}
-      />
+      />,
+      layout.global
     );
   }
 
@@ -479,7 +515,8 @@ export default async function CmsCatchAllPage({
         global={layout.global}
         prefill={prefill}
         sourcePath={page.fullPath}
-      />
+      />,
+      layout.global
     );
   }
 

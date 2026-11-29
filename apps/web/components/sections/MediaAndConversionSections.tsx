@@ -8,6 +8,7 @@ import {
   isAllowedVideoEmbedUrl,
   isSafeLinkUrl,
 } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type {
   CtaBannerSectionData,
   FormPlaceholderSectionData,
@@ -162,6 +163,11 @@ export function CtaBannerSection({
               primaryCta={section.primaryCta}
               secondaryCta={section.secondaryCta}
               surface={surface}
+              placement={
+                section.variant === "footer_cta"
+                  ? "end-of-page-cta"
+                  : "cta-banner"
+              }
             />
           </div>
         </div>
@@ -198,7 +204,18 @@ export function FormPlaceholderSection({
             surface={surface === "navy" ? "navy" : "ivory"}
           />
           <div className="mt-6">
-            <ButtonLink href={route} variant="primary">
+            <ButtonLink
+              href={route}
+              variant="primary"
+              {...buildCtaTrackingProps(
+                {
+                  label: section.ctaLabel || "Get a Quote",
+                  trackingId: `form-${section.formKind ?? "quote"}`,
+                },
+                "form-placeholder",
+                section.formKind ?? "quote"
+              )}
+            >
               {section.ctaLabel || "Get a Quote"}
             </ButtonLink>
           </div>

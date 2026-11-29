@@ -71,6 +71,39 @@ interface UploadedMediaRef {
   name?: string | null;
 }
 
+const DEFAULT_CONVERSION_CONFIG = {
+  stickyEnabled: true,
+  mobileBarEnabled: true,
+  dismissible: true,
+  scrollThresholdPx: 320,
+  eyebrow: 'Start a Project',
+  headline: 'Ready to scope your engineering roadmap?',
+  primaryCta: {
+    label: 'Get a Quote',
+    url: '/contact/get-quote',
+    variant: 'primary' as const,
+    isVisible: true,
+    trackingId: 'sticky-get-quote',
+  },
+  secondaryCta: {
+    label: 'Book a Consultation',
+    url: '/contact/book-consultation',
+    variant: 'outline' as const,
+    isVisible: true,
+    trackingId: 'sticky-book-consultation',
+  },
+  excludedPaths: [
+    '/contact',
+    '/privacy',
+    '/terms',
+    '/cookie-policy',
+    '/legal',
+    '/careers',
+  ],
+  excludedPageTypes: ['contact', 'legal', 'careers'],
+  enableOverviewEndCta: true,
+};
+
 async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
   const globalService = strapi.documents('api::global-setting.global-setting');
   const existing = (await globalService.findFirst({
@@ -79,12 +112,23 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
       logoLight: true,
       logoDark: true,
       favicon: true,
+      primaryCta: true,
+      secondaryCta: true,
+      conversionConfig: {
+        populate: {
+          primaryCta: true,
+          secondaryCta: true,
+        },
+      },
     },
   })) as {
     documentId?: string;
     logoLight?: UploadedMediaRef | null;
     logoDark?: UploadedMediaRef | null;
     favicon?: UploadedMediaRef | null;
+    primaryCta?: { id?: number; label?: string; url?: string; variant?: string; isVisible?: boolean; trackingId?: string | null } | null;
+    secondaryCta?: { id?: number; label?: string; url?: string; variant?: string; isVisible?: boolean; trackingId?: string | null } | null;
+    conversionConfig?: Record<string, unknown> | null;
   } | null;
 
   const [logoLight, logoDark, favicon] = await Promise.all(
@@ -100,7 +144,7 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
   );
 
   if (existing && existing.documentId) {
-    const patch: Record<string, number> = {};
+    const patch: Record<string, unknown> = {};
 
     if (
       logoLight?.id &&
@@ -120,6 +164,30 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
 
     if (favicon?.id && !existing.favicon) {
       patch.favicon = favicon.id;
+    }
+
+    if (existing.primaryCta && !existing.primaryCta.trackingId) {
+      patch.primaryCta = {
+        label: existing.primaryCta.label || 'Get a Quote',
+        url: existing.primaryCta.url || '/contact/get-quote',
+        variant: existing.primaryCta.variant || 'primary',
+        isVisible: existing.primaryCta.isVisible ?? true,
+        trackingId: 'header-get-quote',
+      };
+    }
+
+    if (existing.secondaryCta && !existing.secondaryCta.trackingId) {
+      patch.secondaryCta = {
+        label: existing.secondaryCta.label || 'Book a Consultation',
+        url: existing.secondaryCta.url || '/contact/book-consultation',
+        variant: existing.secondaryCta.variant || 'outline',
+        isVisible: existing.secondaryCta.isVisible ?? true,
+        trackingId: 'header-book-consultation',
+      };
+    }
+
+    if (!existing.conversionConfig) {
+      patch.conversionConfig = DEFAULT_CONVERSION_CONFIG;
     }
 
     if (Object.keys(patch).length > 0) {
@@ -153,13 +221,16 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
         url: '/contact/get-quote',
         variant: 'primary',
         isVisible: true,
+        trackingId: 'header-get-quote',
       },
       secondaryCta: {
         label: 'Book a Consultation',
         url: '/contact/book-consultation',
         variant: 'outline',
         isVisible: true,
+        trackingId: 'header-book-consultation',
       },
+      conversionConfig: DEFAULT_CONVERSION_CONFIG,
       contactEmail: 'hello@navosys.in',
       contactPhone: '',
       contactLocation: 'India',

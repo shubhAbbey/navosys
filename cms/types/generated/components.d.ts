@@ -505,6 +505,38 @@ export interface SharedComparisonRow extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedConversionConfig extends Struct.ComponentSchema {
+  collectionName: 'components_shared_conversion_configs';
+  info: {
+    description: 'Global sticky conversion bar, mobile CTA dock, and route exclusion settings';
+    displayName: 'Conversion Config';
+    icon: 'chartBubble';
+  };
+  attributes: {
+    dismissible: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    enableOverviewEndCta: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<true>;
+    excludedPageTypes: Schema.Attribute.JSON;
+    excludedPaths: Schema.Attribute.JSON;
+    eyebrow: Schema.Attribute.String;
+    headline: Schema.Attribute.String;
+    mobileBarEnabled: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<true>;
+    primaryCta: Schema.Attribute.Component<'shared.cta', false>;
+    scrollThresholdPx: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 2400;
+          min: 0;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<320>;
+    secondaryCta: Schema.Attribute.Component<'shared.cta', false>;
+    stickyEnabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+  };
+}
+
 export interface SharedCta extends Struct.ComponentSchema {
   collectionName: 'components_shared_ctas';
   info: {
@@ -514,6 +546,7 @@ export interface SharedCta extends Struct.ComponentSchema {
   attributes: {
     isVisible: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     label: Schema.Attribute.String & Schema.Attribute.Required;
+    trackingId: Schema.Attribute.String;
     url: Schema.Attribute.String & Schema.Attribute.Required;
     variant: Schema.Attribute.Enumeration<
       ['primary', 'secondary', 'outline', 'ghost']
@@ -750,6 +783,7 @@ declare module '@strapi/strapi' {
       'sections.video-embed': SectionsVideoEmbed;
       'shared.announcement': SharedAnnouncement;
       'shared.comparison-row': SharedComparisonRow;
+      'shared.conversion-config': SharedConversionConfig;
       'shared.cta': SharedCta;
       'shared.faq-item': SharedFaqItem;
       'shared.feature-item': SharedFeatureItem;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRightIcon, CloseIcon } from "@/components/ui";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { CmsAnnouncement } from "@/types/cms";
 
 export interface AnnouncementBarProps {
@@ -36,6 +37,10 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
             <Link
               href={announcement.ctaUrl}
               className="inline-flex items-center gap-1 font-semibold text-navy underline decoration-mist underline-offset-4 transition-colors hover:text-hover-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              {...buildCtaTrackingProps(
+                { label: announcement.ctaLabel, trackingId: "announcement-cta" },
+                "announcement-bar"
+              )}
             >
               <span>{announcement.ctaLabel}</span>
               <ArrowRightIcon className="h-3.5 w-3.5" />

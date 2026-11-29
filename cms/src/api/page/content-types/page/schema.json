@@ -36,7 +36,8 @@
         "case_studies_overview",
         "insights_overview",
         "contact",
-        "legal"
+        "legal",
+        "careers"
       ],
       "default": "standard",
       "required": true

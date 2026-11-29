@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ButtonLink, Heading, Text } from "@/components/ui";
 import { isSafeLinkUrl } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import { isLocalMediaUrl } from "@/lib/strapi/client";
 import type {
   CmsCta,
@@ -83,7 +84,9 @@ export function SectionHeader({
 function renderSingleCta(
   cta: CmsCta | null | undefined,
   surface: CmsSectionSurface,
-  key: string
+  key: string,
+  placement: string,
+  context?: string
 ) {
   if (!cta || cta.isVisible === false || !isSafeLinkUrl(cta.url)) {
     return null;
@@ -107,6 +110,7 @@ function renderSingleCta(
       href={cta.url}
       variant={resolvedVariant}
       className={darkOverride}
+      {...buildCtaTrackingProps(cta, placement, context)}
     >
       {cta.label}
     </ButtonLink>
@@ -118,14 +122,30 @@ export function SectionCtaPair({
   secondaryCta,
   surface = "ivory",
   centered = false,
+  placement = "section-cta",
+  context,
 }: {
   primaryCta?: CmsCta | null;
   secondaryCta?: CmsCta | null;
   surface?: CmsSectionSurface;
   centered?: boolean;
+  placement?: string;
+  context?: string;
 }) {
-  const first = renderSingleCta(primaryCta, surface, "primary");
-  const second = renderSingleCta(secondaryCta, surface, "secondary");
+  const first = renderSingleCta(
+    primaryCta,
+    surface,
+    "primary",
+    placement,
+    context
+  );
+  const second = renderSingleCta(
+    secondaryCta,
+    surface,
+    "secondary",
+    placement,
+    context
+  );
 
   if (!first && !second) {
     return null;
