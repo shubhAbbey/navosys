@@ -31,13 +31,10 @@ import {
 } from "@/lib/seo/metadata";
 import {
   buildBreadcrumbs,
-  detectRouteConflicts,
   isSafeInternalPath,
-  pathToSlugArray,
   slugArrayToPath,
 } from "@/lib/routes/normalize";
 import {
-  getAllPublishedArticlesForStatic,
   getArticleFilterMeta,
   getPublishedArticleByPath,
   getPublishedArticles,
@@ -56,7 +53,6 @@ import {
   getPublishedIndustryByPath,
 } from "@/lib/strapi/industries";
 import {
-  getAllPublishedPages,
   getPublishedPageByPath,
   getRedirectByPath,
 } from "@/lib/strapi/pages";
@@ -67,7 +63,9 @@ import {
 import { normalizeLeadPrefill } from "@/lib/validation/leads";
 import type { BreadcrumbItem, CmsPage, SiteLayoutData } from "@/types/cms";
 
-export const revalidate = 60;
+// Catch-all CMS pages read draftMode() and request query params (insights filters, quote prefill);
+// force-dynamic prevents Next.js 15 DYNAMIC_SERVER_USAGE errors while fetchStrapi retains 60s Data Cache revalidation.
+export const dynamic = "force-dynamic";
 
 interface CatchAllPageProps {
   params: Promise<{ slug?: string[] }>;
@@ -81,38 +79,6 @@ async function isDraftPreviewEnabled(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export async function generateStaticParams(): Promise<
-  Array<{ slug?: string[] }>
-> {
-  const [pages, services, industries, caseStudies, articles] = await Promise.all([
-    getAllPublishedPages(),
-    getAllPublishedServices(),
-    getAllPublishedIndustries(),
-    getAllPublishedCaseStudies(),
-    getAllPublishedArticlesForStatic(),
-  ]);
-
-  const combined = [
-    ...pages.map((p) => ({ fullPath: p.fullPath, documentId: p.documentId })),
-    ...services.map((s) => ({ fullPath: s.fullPath, documentId: s.documentId })),
-    ...industries.map((i) => ({ fullPath: i.fullPath, documentId: i.documentId })),
-    ...caseStudies.map((c) => ({ fullPath: c.fullPath, documentId: c.documentId })),
-    ...articles.map((a) => ({ fullPath: a.fullPath, documentId: a.documentId })),
-  ];
-  const conflicts = new Set(
-    detectRouteConflicts(combined).map((conflict) => conflict.fullPath)
-  );
-
-  const uniquePaths = Array.from(
-    new Set(combined.map((item) => item.fullPath))
-  ).filter((fullPath) => !conflicts.has(fullPath));
-
-  return uniquePaths.map((fullPath) => {
-    const segments = pathToSlugArray(fullPath);
-    return segments.length === 0 ? {} : { slug: segments };
-  });
 }
 
 export async function generateMetadata({
