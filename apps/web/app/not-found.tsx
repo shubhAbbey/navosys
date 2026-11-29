@@ -18,18 +18,24 @@ export default function NotFound() {
         className="flex min-h-[65vh] items-center"
       >
         <Container size="narrow">
-          <Card surface="white" className="mx-auto max-w-lg">
+          <Card surface="white" className="mx-auto max-w-xl">
             <Badge variant="neutral">404</Badge>
-            <Heading as="h1" id="not-found-heading" className="mt-4">
+            <Heading as="h1" id="not-found-heading" className="mt-4 text-ink">
               Page not found
             </Heading>
             <Text variant="muted" className="mt-3">
-              The requested route is not available in this initialization
-              workspace.
+              The page you requested could not be found or may have been moved.
+              Explore NAVOSYS engineering services or return to the homepage.
             </Text>
-            <div className="mt-6">
-              <ButtonLink href="/" variant="outline">
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href="/" variant="primary">
                 Return home
+              </ButtonLink>
+              <ButtonLink href="/services" variant="outline">
+                Explore services
+              </ButtonLink>
+              <ButtonLink href="/contact" variant="ghost">
+                Contact NAVOSYS
               </ButtonLink>
             </div>
           </Card>

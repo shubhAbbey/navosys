@@ -1,17 +1,41 @@
 import type { Metadata } from "next";
 import { Footer, Header, StickyConversionBar } from "@/components/layout";
+import { WebVitalsAndCtaTracker } from "@/components/telemetry/WebVitalsAndCtaTracker";
+import { getSiteBaseUrl } from "@/lib/seo/metadata";
 import { getGlobalLayoutData } from "@/lib/strapi/global";
 import "../styles/globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const layout = await getGlobalLayoutData();
   const faviconUrl = layout.global.favicon?.url;
+  const siteBaseUrl = getSiteBaseUrl(layout.global);
+  const title = layout.global.defaultSeoTitle || "NAVOSYS — Enterprise Technology Services";
+  const description =
+    layout.global.defaultSeoDescription ||
+    "Enterprise Cloud & IT Solutions, AI & Intelligent Automation, Software Engineering, and Data & Analytics.";
+
+  let metadataBase: URL | undefined;
+  try {
+    metadataBase = new URL(siteBaseUrl);
+  } catch {
+    metadataBase = undefined;
+  }
 
   return {
-    title: layout.global.defaultSeoTitle || "NAVOSYS — Technical Foundation",
-    description:
-      layout.global.defaultSeoDescription ||
-      "NAVOSYS enterprise technology services platform.",
+    ...(metadataBase ? { metadataBase } : {}),
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: layout.global.siteName || "NAVOSYS",
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
     ...(faviconUrl
       ? {
           icons: {
@@ -47,6 +71,7 @@ export default async function RootLayout({
           fallbackPrimaryCta={layout.global.primaryCta}
           fallbackSecondaryCta={layout.global.secondaryCta}
         />
+        <WebVitalsAndCtaTracker />
       </body>
     </html>
   );
