@@ -23,6 +23,9 @@
     "isVisible": {
       "type": "boolean",
       "default": true
+    },
+    "trackingId": {
+      "type": "string"
     }
   }
 }

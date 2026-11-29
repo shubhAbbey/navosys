@@ -46,20 +46,24 @@ export function StatsSection({ section }: { section: StatsSectionData }) {
           {verifiedItems.map((item, idx) => (
             <div
               key={`${item.label}-${idx}`}
-              className={`rounded-lg border p-6 ${
+              className={`rounded-xl border p-6 ${
                 isDark
-                  ? "border-[#3A4F68] bg-navy-deep/40"
-                  : "border-border bg-canvas"
+                  ? "border-[#38506B] bg-navy-deep/40"
+                  : "border-border bg-surface mist-card-elevation"
               }`}
             >
               <dt
                 className={`text-sm font-medium ${
-                  isDark ? "text-sand/90" : "text-navy-muted"
+                  isDark ? "text-mist" : "text-navy-muted"
                 }`}
               >
                 {item.label}
               </dt>
-              <dd className="mt-2 text-3xl font-semibold tracking-tight">
+              <dd
+                className={`mt-2 font-[family-name:var(--navosys-font-display)] text-3xl font-bold tracking-tight ${
+                  isDark ? "text-white" : "text-navy"
+                }`}
+              >
                 {item.value}
               </dd>
               {item.context ? (
@@ -98,17 +102,29 @@ export function QuoteBlockSection({
       spacing={section.spacing ?? "compact"}
     >
       <Container size="narrow">
-        <figure className="border-l-4 border-gold pl-6">
-          <blockquote className="text-xl leading-relaxed font-medium sm:text-2xl">
+        <figure
+          className={`rounded-xl border border-l-4 p-6 sm:p-8 ${
+            isDark
+              ? "border-[#38506B] border-l-mist bg-navy-deep/30"
+              : "border-border border-l-teal bg-surface mist-card-elevation"
+          }`}
+        >
+          <blockquote
+            className={`text-xl leading-relaxed font-medium sm:text-2xl ${
+              isDark ? "text-white" : "text-ink"
+            }`}
+          >
             “{section.quote}”
           </blockquote>
           {section.attribution ? (
             <figcaption
               className={`mt-4 text-sm ${
-                isDark ? "text-sand/90" : "text-navy-muted"
+                isDark ? "text-mist" : "text-navy-muted"
               }`}
             >
-              <span className="font-semibold">{section.attribution}</span>
+              <span className={`font-semibold ${isDark ? "text-white" : "text-ink"}`}>
+                {section.attribution}
+              </span>
               {section.role ? <span> — {section.role}</span> : null}
             </figcaption>
           ) : null}
@@ -135,7 +151,8 @@ export function TestimonialsSection({
   }
 
   const surface = section.surface ?? "sand";
-  const cardSurface = surface === "sand" ? "ivory" : surface === "ivory" ? "sand" : "navy";
+  const isDark = surface === "navy";
+  const cardSurface = isDark ? "navy" : "white";
 
   return (
     <Section
@@ -196,7 +213,7 @@ export function LogoGridSection({ section }: { section: LogoGridSectionData }) {
           heading={section.heading}
           surface={surface}
         />
-        <ul className="mt-8 grid grid-cols-2 items-center gap-6 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-8 grid grid-cols-2 items-center gap-5 sm:grid-cols-3 lg:grid-cols-6">
           {approved.map((item, idx) => {
             const content = item.logo?.url ? (
               <CmsMediaImage
@@ -206,13 +223,13 @@ export function LogoGridSection({ section }: { section: LogoGridSectionData }) {
                 className="mx-auto max-h-10 w-auto object-contain"
               />
             ) : (
-              <span className="text-sm font-semibold">{item.name}</span>
+              <span className="text-sm font-semibold text-navy">{item.name}</span>
             );
 
             return (
               <li
                 key={`${item.name}-${idx}`}
-                className="flex min-h-16 items-center justify-center rounded-md border border-border p-4"
+                className="flex min-h-16 items-center justify-center rounded-xl border border-border bg-surface p-4 shadow-2xs transition-colors hover:border-teal"
               >
                 {item.url && isSafeLinkUrl(item.url) ? (
                   <a
@@ -248,7 +265,7 @@ export function TeamGridSection({ section }: { section: TeamGridSectionData }) {
   }
 
   const surface = section.surface ?? "ivory";
-  const cardSurface = surface === "ivory" ? "sand" : surface === "sand" ? "ivory" : "navy";
+  const cardSurface = surface === "navy" ? "navy" : "white";
 
   return (
     <Section
@@ -260,25 +277,17 @@ export function TeamGridSection({ section }: { section: TeamGridSectionData }) {
         <SectionHeader
           eyebrow={section.eyebrow}
           heading={section.heading}
-          intro={section.intro}
           surface={surface}
         />
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {approved.map((member, idx) => (
             <Card key={`${member.name}-${idx}`} surface={cardSurface}>
-              {member.photo?.url ? (
-                <div className="mb-4 overflow-hidden rounded-md">
-                  <CmsMediaImage
-                    media={member.photo}
-                    fallbackAlt={`${member.name}, ${member.role}`}
-                    className="aspect-4/3 w-full object-cover"
-                  />
-                </div>
-              ) : null}
-              <p className="text-lg font-semibold">{member.name}</p>
-              <p className="text-sm text-teal-deep">{member.role}</p>
+              <Text className="font-semibold text-ink">{member.name}</Text>
+              <Text variant="muted" className="mt-1 text-sm">
+                {member.role}
+              </Text>
               {member.bio ? (
-                <Text variant="muted" className="mt-2.5 text-sm">
+                <Text variant="muted" className="mt-3 text-sm">
                   {member.bio}
                 </Text>
               ) : null}

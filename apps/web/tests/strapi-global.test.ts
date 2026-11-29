@@ -215,7 +215,7 @@ describe("P04 Strapi Client & Global Layout Fetcher", () => {
     ).toBe("Bearer server-secret-token");
   });
 
-  it("returns graceful fallback layout when Strapi is offline", async () => {
+  it("returns graceful fallback layout with master SVG logos when Strapi is offline", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockRejectedValue(new Error("Connection refused"))
@@ -224,6 +224,10 @@ describe("P04 Strapi Client & Global Layout Fetcher", () => {
     const data = await getGlobalLayoutData();
     expect(data.source).toBe("fallback");
     expect(data.global.siteName).toBe("NAVOSYS");
+    expect(data.global.logoLight?.url).toBe("/brand/navosys-master-logo.svg");
+    expect(data.global.logoDark?.url).toBe(
+      "/brand/navosys-master-logo-dark.svg"
+    );
     expect(data.global.primaryCta?.label).toBe("Get a Quote");
     expect(data.global.secondaryCta?.label).toBe("Book a Consultation");
   });

@@ -1,0 +1,61 @@
+{
+  "kind": "collectionType",
+  "collectionName": "leads",
+  "info": {
+    "singularName": "lead",
+    "pluralName": "leads",
+    "displayName": "Lead Submission",
+    "description": "Restricted CRM-ready lead submissions stored strictly via authenticated server API (never public)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "leadCode": { "type": "string", "required": true, "unique": true },
+    "formKind": {
+      "type": "enumeration",
+      "enum": ["contact", "quote", "consultation", "assessment"],
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["new", "reviewed", "qualified", "archived"],
+      "default": "new",
+      "required": true
+    },
+    "fullName": { "type": "string", "required": true },
+    "workEmail": { "type": "email", "required": true },
+    "company": { "type": "string" },
+    "phone": { "type": "string" },
+    "roleTitle": { "type": "string" },
+    "serviceInterest": { "type": "string" },
+    "industryInterest": { "type": "string" },
+    "assessmentFocus": { "type": "string" },
+    "budgetRange": { "type": "string" },
+    "timeline": { "type": "string" },
+    "preferredDate": { "type": "string" },
+    "message": { "type": "text", "required": true },
+    "consentAccepted": { "type": "boolean", "default": false, "required": true },
+    "consentTextSnapshot": { "type": "text" },
+    "sourcePath": { "type": "string" },
+    "referrer": { "type": "string" },
+    "utmSource": { "type": "string" },
+    "utmMedium": { "type": "string" },
+    "utmCampaign": { "type": "string" },
+    "utmTerm": { "type": "string" },
+    "utmContent": { "type": "string" },
+    "crmSyncStatus": {
+      "type": "enumeration",
+      "enum": ["pending", "synced", "skipped"],
+      "default": "pending"
+    },
+    "notificationStatus": {
+      "type": "enumeration",
+      "enum": ["sent", "skipped-unconfigured", "failed"],
+      "default": "skipped-unconfigured"
+    },
+    "submittedAt": { "type": "datetime" },
+    "metadata": { "type": "json" }
+  }
+}

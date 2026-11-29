@@ -37,13 +37,18 @@ function contrastRatio(foreground: string, background: string): number {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-describe("P03 Design System Tokens & WCAG 2.2 AA Contrast", () => {
-  it("defines the exact approved NAVOSYS base palette", () => {
-    expect(NAVOSYS_COLORS.warmIvory).toBe("#FAF8F5");
-    expect(NAVOSYS_COLORS.sand).toBe("#E9E4DC");
-    expect(NAVOSYS_COLORS.deepNavy).toBe("#23364D");
-    expect(NAVOSYS_COLORS.mutedTeal).toBe("#6F9690");
-    expect(NAVOSYS_COLORS.warmGold).toBe("#C89F79");
+describe("P03 Design System Tokens & WCAG 2.2 AA Contrast (Mist Blue)", () => {
+  it("defines the exact approved Mist Blue palette", () => {
+    expect(NAVOSYS_COLORS.primaryBackground).toBe("#F5F8FB");
+    expect(NAVOSYS_COLORS.secondaryBackground).toBe("#E2EBF3");
+    expect(NAVOSYS_COLORS.primaryBrand).toBe("#253B53");
+    expect(NAVOSYS_COLORS.secondaryAccent).toBe("#7D9BB7");
+    expect(NAVOSYS_COLORS.softAccent).toBe("#B8C8D6");
+    expect(NAVOSYS_COLORS.primaryText).toBe("#263444");
+    expect(NAVOSYS_COLORS.secondaryText).toBe("#657483");
+    expect(NAVOSYS_COLORS.border).toBe("#DFE7EE");
+    expect(NAVOSYS_COLORS.whiteSurface).toBe("#FFFFFF");
+    expect(NAVOSYS_COLORS.hoverAccent).toBe("#304D69");
   });
 
   it("ensures all approved contrast pairs meet their WCAG 2.2 AA minimum ratios", () => {
@@ -56,11 +61,11 @@ describe("P03 Design System Tokens & WCAG 2.2 AA Contrast", () => {
     }
   });
 
-  it("confirms white text on base teal or gold fails AA normal text and is avoided", () => {
-    expect(contrastRatio("#FFFFFF", NAVOSYS_COLORS.mutedTeal)).toBeLessThan(
+  it("confirms white text on lighter Mist Blue accents fails AA normal text and is avoided", () => {
+    expect(contrastRatio("#FFFFFF", NAVOSYS_COLORS.secondaryAccent)).toBeLessThan(
       4.5
     );
-    expect(contrastRatio("#FFFFFF", NAVOSYS_COLORS.warmGold)).toBeLessThan(4.5);
+    expect(contrastRatio("#FFFFFF", NAVOSYS_COLORS.softAccent)).toBeLessThan(4.5);
   });
 });
 
@@ -80,7 +85,7 @@ describe("P03 Lightweight UI Primitives", () => {
 
     const primary = screen.getByRole("button", { name: "Get a Quote" });
     expect(primary).toHaveAttribute("type", "button");
-    expect(primary).toHaveClass("bg-teal-deep", "text-canvas");
+    expect(primary).toHaveClass("bg-navy", "text-white");
 
     expect(
       screen.getByRole("button", { name: "Disabled Action" })
@@ -94,7 +99,7 @@ describe("P03 Lightweight UI Primitives", () => {
     render(
       <Section surface="sand" aria-label="Capabilities">
         <Container size="wide">
-          <Card surface="ivory">
+          <Card surface="white">
             <Badge variant="teal">Verified Pattern</Badge>
             <Heading as="h2">Architecture</Heading>
             <Text variant="muted">Server-first UI foundation.</Text>
@@ -109,7 +114,7 @@ describe("P03 Lightweight UI Primitives", () => {
       "Architecture"
     );
     expect(screen.getByText("Verified Pattern")).toHaveClass(
-      "bg-teal",
+      "bg-teal/20",
       "text-navy-deep"
     );
   });

@@ -1,0 +1,99 @@
+name: navosys-production
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-navosys_cms}
+      POSTGRES_USER: ${DATABASE_USERNAME:-navosys_user}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+    # Never expose PostgreSQL port publicly on the host in production/staging
+    expose:
+      - "5432"
+    volumes:
+      - navosys_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DATABASE_USERNAME:-navosys_user} -d ${DATABASE_NAME:-navosys_cms}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  cms:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/cms.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ../../cms/.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 1337
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+    volumes:
+      - navosys_cms_uploads:/app/public/uploads
+    expose:
+      - "1337"
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://navosys.in}
+        STRAPI_URL: http://cms:1337
+    restart: unless-stopped
+    depends_on:
+      cms:
+        condition: service_healthy
+    env_file:
+      - ../../apps/web/.env.local
+    environment:
+      NODE_ENV: production
+      STRAPI_URL: http://cms:1337
+    expose:
+      - "3000"
+    networks:
+      - internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+      cms:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../deployment/nginx/navosys.conf:/etc/nginx/conf.d/default.conf:ro
+      - navosys_certbot_conf:/etc/letsencrypt:ro
+      - navosys_certbot_www:/var/www/certbot:ro
+    networks:
+      - internal
+
+volumes:
+  navosys_pgdata:
+  navosys_cms_uploads:
+  navosys_certbot_conf:
+  navosys_certbot_www:
+
+networks:
+  internal:
+    driver: bridge

@@ -1,0 +1,55 @@
+{
+  "collectionName": "components_shared_conversion_configs",
+  "info": {
+    "displayName": "Conversion Config",
+    "icon": "chartBubble",
+    "description": "Global sticky conversion bar, mobile CTA dock, and route exclusion settings"
+  },
+  "options": {},
+  "attributes": {
+    "stickyEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "mobileBarEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "dismissible": {
+      "type": "boolean",
+      "default": true
+    },
+    "scrollThresholdPx": {
+      "type": "integer",
+      "default": 320,
+      "min": 0,
+      "max": 2400
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "primaryCta": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.cta"
+    },
+    "secondaryCta": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.cta"
+    },
+    "excludedPaths": {
+      "type": "json"
+    },
+    "excludedPageTypes": {
+      "type": "json"
+    },
+    "enableOverviewEndCta": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Strapi 5 CMS contracts for P04–P06 (Global Settings, Navigation, Media, Pages, Redirects, SEO, and Dynamic Zone Sections).
+ * Strapi 5 CMS contracts for P04–P08 (Global Settings, Navigation, Media, Pages, Redirects, SEO, Sections, and Services).
  */
 export type CmsPublishStatus = "draft" | "published";
 
@@ -30,6 +30,21 @@ export interface CmsCta {
   url: string;
   variant: CmsCtaVariant;
   isVisible: boolean;
+  trackingId?: string | null;
+}
+
+export interface CmsConversionConfig {
+  stickyEnabled: boolean;
+  mobileBarEnabled: boolean;
+  dismissible: boolean;
+  scrollThresholdPx: number;
+  eyebrow: string | null;
+  headline: string | null;
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  excludedPaths: string[];
+  excludedPageTypes: string[];
+  enableOverviewEndCta: boolean;
 }
 
 export interface CmsAnnouncement {
@@ -102,6 +117,7 @@ export interface GlobalSettings {
   legalLinks: CmsLink[];
   defaultSeoTitle: string | null;
   defaultSeoDescription: string | null;
+  conversionConfig?: CmsConversionConfig | null;
 }
 
 export interface NavigationMenu {
@@ -146,7 +162,8 @@ export type CmsPageType =
   | "case_studies_overview"
   | "insights_overview"
   | "contact"
-  | "legal";
+  | "legal"
+  | "careers";
 
 export interface CmsPageParentRef {
   id?: number;
@@ -482,6 +499,80 @@ export interface CmsPage {
   publishedAt?: string | null;
 }
 
+export type ServicePillar =
+  | "cloud-and-it"
+  | "ai-and-automation"
+  | "software-engineering"
+  | "data-and-analytics";
+
+export const SERVICE_PILLAR_META: ReadonlyArray<{
+  key: ServicePillar;
+  label: string;
+  shortLabel: string;
+  description: string;
+}> = [
+  {
+    key: "cloud-and-it",
+    label: "Cloud & IT Solutions",
+    shortLabel: "Cloud & IT",
+    description:
+      "Migration, hybrid cloud, managed IT operations, infrastructure automation, and modernization.",
+  },
+  {
+    key: "ai-and-automation",
+    label: "AI & Intelligent Automation",
+    shortLabel: "AI & Automation",
+    description:
+      "Governed AI agents, workflow orchestration, business automation, and system integration.",
+  },
+  {
+    key: "software-engineering",
+    label: "Software Engineering",
+    shortLabel: "Software",
+    description:
+      "Web platforms, mobile apps, enterprise applications, maintenance, and modernization.",
+  },
+  {
+    key: "data-and-analytics",
+    label: "Data & Analytics",
+    shortLabel: "Data & Analytics",
+    description:
+      "Data engineering pipelines, business intelligence, and operational visualization.",
+  },
+];
+
+export interface CmsServiceSummary {
+  id?: number;
+  documentId?: string;
+  title: string;
+  slug: string;
+  fullPath: string;
+  pillar: ServicePillar;
+  summary: string;
+  featuredImage: CmsMedia | null;
+  featuredImageAlt?: string | null;
+  order: number;
+  isFeatured: boolean;
+  isIndexable: boolean;
+  updatedAt?: string;
+}
+
+export interface CmsService extends CmsServiceSummary {
+  description: string | null;
+  capabilities: CmsFeatureItem[];
+  benefits: CmsFeatureItem[];
+  deliverables: CmsFeatureItem[];
+  processSteps: CmsStepItem[];
+  technologies: CmsFeatureItem[];
+  useCases: CmsFeatureItem[];
+  faqs: CmsFaqItem[];
+  relatedServices: CmsServiceSummary[];
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  seo: CmsSeo | null;
+  sections?: CmsPageSection[];
+}
+
 export interface CmsRedirect {
   id?: number;
   documentId?: string;
@@ -490,6 +581,68 @@ export interface CmsRedirect {
   permanent: boolean;
   isActive: boolean;
   note?: string | null;
+}
+
+export interface CmsIndustrySummary {
+  id?: number;
+  documentId?: string;
+  title: string;
+  slug: string;
+  fullPath: string;
+  summary: string;
+  featuredImage: CmsMedia | null;
+  featuredImageAlt?: string | null;
+  order: number;
+  isFeatured: boolean;
+  isIndexable: boolean;
+  updatedAt?: string;
+}
+
+export interface CmsIndustry extends CmsIndustrySummary {
+  overview: string | null;
+  keyChallenges: CmsFeatureItem[];
+  solutionPatterns: CmsFeatureItem[];
+  useCases: CmsFeatureItem[];
+  complianceConsiderations: CmsFeatureItem[];
+  relatedServices: CmsServiceSummary[];
+  relatedCaseStudies: CmsCaseStudySummary[];
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  seo: CmsSeo | null;
+  sections?: CmsPageSection[];
+}
+
+export interface CmsCaseStudySummary {
+  id?: number;
+  documentId?: string;
+  title: string;
+  slug: string;
+  fullPath: string;
+  isConceptual: boolean;
+  categoryLabel: string;
+  engagementType?: string | null;
+  summary: string;
+  featuredImage: CmsMedia | null;
+  featuredImageAlt?: string | null;
+  order: number;
+  isFeatured: boolean;
+  isIndexable: boolean;
+  updatedAt?: string;
+}
+
+export interface CmsCaseStudy extends CmsCaseStudySummary {
+  challenge: string;
+  solution: string;
+  approach: string | null;
+  architectureHighlights: CmsFeatureItem[];
+  outcomes: CmsFeatureItem[];
+  technologies: CmsFeatureItem[];
+  relatedServices: CmsServiceSummary[];
+  relatedIndustries: CmsIndustrySummary[];
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  seo: CmsSeo | null;
+  sections?: CmsPageSection[];
 }
 
 export interface BreadcrumbItem {
@@ -501,4 +654,98 @@ export interface RouteConflict {
   fullPath: string;
   count: number;
   sources: string[];
+}
+
+export interface CmsCategory {
+  id?: number;
+  documentId?: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  order?: number;
+}
+
+export interface CmsTag {
+  id?: number;
+  documentId?: string;
+  name: string;
+  slug: string;
+}
+
+export interface CmsAuthor {
+  id?: number;
+  documentId?: string;
+  name: string;
+  slug: string;
+  roleTitle?: string | null;
+  bio?: string | null;
+  isEditorialTeam?: boolean;
+}
+
+export interface CmsArticleSummary {
+  id?: number;
+  documentId?: string;
+  title: string;
+  slug: string;
+  fullPath: string;
+  excerpt: string;
+  featuredImage: CmsMedia | null;
+  featuredImageAlt?: string | null;
+  publishedDate?: string | null;
+  readingTimeMinutes: number;
+  category: CmsCategory | null;
+  tags: CmsTag[];
+  author: CmsAuthor | null;
+  isFeatured: boolean;
+  isIndexable: boolean;
+  updatedAt?: string;
+}
+
+export interface CmsArticle extends CmsArticleSummary {
+  content: string;
+  relatedArticles: CmsArticleSummary[];
+  relatedServices: CmsServiceSummary[];
+  relatedIndustries: CmsIndustrySummary[];
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  seo: CmsSeo | null;
+  sections?: CmsPageSection[];
+}
+
+export type LeadFormKind = "contact" | "quote" | "consultation" | "assessment";
+
+export interface CmsFormFieldConfig {
+  name: string;
+  label: string;
+  type:
+    | "text"
+    | "email"
+    | "tel"
+    | "textarea"
+    | "service-select"
+    | "industry-select"
+    | "assessment-select"
+    | "budget-select"
+    | "timeline-select";
+  required?: boolean;
+  placeholder?: string;
+}
+
+export interface CmsFormDefinition {
+  formKind: LeadFormKind;
+  title: string;
+  slug: string;
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  submitLabel: string;
+  successHeading: string;
+  successBody: string;
+  privacyConsentText: string;
+  fieldsConfig: CmsFormFieldConfig[];
+  selectOptions?: {
+    budgets?: string[];
+    timelines?: string[];
+    assessments?: Array<{ slug: string; label: string }>;
+  } | null;
 }

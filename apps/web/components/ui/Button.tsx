@@ -5,18 +5,19 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium tracking-[-0.01em] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-55";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  // Uses contrast-tested Muted Teal Deep (#3D645E) + Warm Ivory (#FAF8F5) (6.22:1)
+  // Primary Mist Blue CTA: #253B53 bg, #FFFFFF text, #304D69 hover
   primary:
-    "bg-teal-deep text-canvas hover:bg-teal-hover active:bg-teal-hover border border-transparent",
+    "bg-navy text-white hover:bg-hover-accent active:bg-hover-accent border border-transparent shadow-2xs",
+  // Secondary light CTA: #FFFFFF surface, #DFE7EE border, #253B53 text
   secondary:
-    "bg-navy text-canvas hover:bg-navy-deep active:bg-navy-deep border border-transparent",
+    "bg-surface text-navy border border-border hover:border-teal hover:bg-canvas active:bg-canvas shadow-2xs",
   outline:
-    "bg-transparent text-navy border border-border-strong hover:bg-sand active:bg-sand",
+    "bg-transparent text-navy border border-border-strong/50 hover:border-navy hover:bg-sand/70 active:bg-sand",
   ghost:
-    "bg-transparent text-navy border border-transparent hover:bg-sand active:bg-sand",
+    "bg-transparent text-navy border border-transparent hover:bg-sand/70 active:bg-sand",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -40,7 +41,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * Accessible action button primitive adhering to contrast-tested NAVOSYS theme tokens.
+ * Accessible action button primitive adhering to the Mist Blue theme system.
  */
 export function Button({
   variant = "primary",
@@ -70,7 +71,7 @@ export interface ButtonLinkProps
 }
 
 /**
- * Next.js Link styled with the NAVOSYS button variants for navigation CTAs.
+ * Next.js Link styled with Mist Blue button variants for navigation CTAs.
  */
 export function ButtonLink({
   href,

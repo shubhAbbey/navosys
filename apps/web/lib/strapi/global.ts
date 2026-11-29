@@ -1,4 +1,5 @@
 import type {
+  CmsConversionConfig,
   CmsFooterColumn,
   CmsMedia,
   CmsNavItem,
@@ -7,6 +8,10 @@ import type {
   NavigationMenu,
   SiteLayoutData,
 } from "@/types/cms";
+import {
+  DEFAULT_CONVERSION_EXCLUDED_PAGE_TYPES,
+  DEFAULT_CONVERSION_EXCLUDED_PATHS,
+} from "@/lib/conversion/cta-audit";
 import { fetchStrapi, resolveStrapiMediaUrl } from "./client";
 
 interface StrapiSingleResponse<T> {
@@ -17,12 +22,54 @@ interface StrapiCollectionResponse<T> {
   data: T[];
 }
 
+export const DEFAULT_MASTER_LOGO_LIGHT: CmsMedia = {
+  url: "/brand/navosys-master-logo.svg",
+  alternativeText: "NAVOSYS — Build. Automate. Scale.",
+  width: 2009,
+  height: 344,
+  mime: "image/svg+xml",
+};
+
+export const DEFAULT_MASTER_LOGO_DARK: CmsMedia = {
+  url: "/brand/navosys-master-logo-dark.svg",
+  alternativeText: "NAVOSYS — Build. Automate. Scale.",
+  width: 2009,
+  height: 344,
+  mime: "image/svg+xml",
+};
+
+export const DEFAULT_CONVERSION_CONFIG: CmsConversionConfig = {
+  stickyEnabled: true,
+  mobileBarEnabled: true,
+  dismissible: true,
+  scrollThresholdPx: 320,
+  eyebrow: "Start a Project",
+  headline: "Ready to scope your engineering roadmap?",
+  primaryCta: {
+    label: "Get a Quote",
+    url: "/contact/get-quote",
+    variant: "primary",
+    isVisible: true,
+    trackingId: "sticky-get-quote",
+  },
+  secondaryCta: {
+    label: "Book a Consultation",
+    url: "/contact/book-consultation",
+    variant: "outline",
+    isVisible: true,
+    trackingId: "sticky-book-consultation",
+  },
+  excludedPaths: [...DEFAULT_CONVERSION_EXCLUDED_PATHS],
+  excludedPageTypes: [...DEFAULT_CONVERSION_EXCLUDED_PAGE_TYPES],
+  enableOverviewEndCta: true,
+};
+
 const FALLBACK_GLOBAL_SETTINGS: GlobalSettings = {
   siteName: "NAVOSYS",
   tagline: "Building What's Next.",
   siteUrl: null,
-  logoLight: null,
-  logoDark: null,
+  logoLight: DEFAULT_MASTER_LOGO_LIGHT,
+  logoDark: DEFAULT_MASTER_LOGO_DARK,
   favicon: null,
   announcement: null,
   primaryCta: {
@@ -30,12 +77,14 @@ const FALLBACK_GLOBAL_SETTINGS: GlobalSettings = {
     url: "/contact/get-quote",
     variant: "primary",
     isVisible: true,
+    trackingId: "header-get-quote",
   },
   secondaryCta: {
     label: "Book a Consultation",
     url: "/contact/book-consultation",
     variant: "outline",
     isVisible: true,
+    trackingId: "header-book-consultation",
   },
   contactEmail: null,
   contactPhone: null,
@@ -119,6 +168,40 @@ function normalizeSocialLinks(
   return sortByOrder(links);
 }
 
+function normalizeConversionConfig(
+  raw: Partial<CmsConversionConfig> | null | undefined
+): CmsConversionConfig {
+  if (!raw) {
+    return DEFAULT_CONVERSION_CONFIG;
+  }
+
+  return {
+    stickyEnabled: raw.stickyEnabled ?? DEFAULT_CONVERSION_CONFIG.stickyEnabled,
+    mobileBarEnabled:
+      raw.mobileBarEnabled ?? DEFAULT_CONVERSION_CONFIG.mobileBarEnabled,
+    dismissible: raw.dismissible ?? DEFAULT_CONVERSION_CONFIG.dismissible,
+    scrollThresholdPx:
+      typeof raw.scrollThresholdPx === "number" && raw.scrollThresholdPx >= 0
+        ? raw.scrollThresholdPx
+        : DEFAULT_CONVERSION_CONFIG.scrollThresholdPx,
+    eyebrow: raw.eyebrow ?? DEFAULT_CONVERSION_CONFIG.eyebrow,
+    headline: raw.headline ?? DEFAULT_CONVERSION_CONFIG.headline,
+    primaryCta: raw.primaryCta ?? DEFAULT_CONVERSION_CONFIG.primaryCta,
+    secondaryCta: raw.secondaryCta ?? DEFAULT_CONVERSION_CONFIG.secondaryCta,
+    excludedPaths:
+      Array.isArray(raw.excludedPaths) && raw.excludedPaths.length > 0
+        ? raw.excludedPaths
+        : DEFAULT_CONVERSION_CONFIG.excludedPaths,
+    excludedPageTypes:
+      Array.isArray(raw.excludedPageTypes) && raw.excludedPageTypes.length > 0
+        ? raw.excludedPageTypes
+        : DEFAULT_CONVERSION_CONFIG.excludedPageTypes,
+    enableOverviewEndCta:
+      raw.enableOverviewEndCta ??
+      DEFAULT_CONVERSION_CONFIG.enableOverviewEndCta,
+  };
+}
+
 export function normalizeGlobalSettings(
   raw: Partial<GlobalSettings> | null | undefined
 ): GlobalSettings {
@@ -130,8 +213,8 @@ export function normalizeGlobalSettings(
     siteName: raw.siteName || FALLBACK_GLOBAL_SETTINGS.siteName,
     tagline: raw.tagline ?? FALLBACK_GLOBAL_SETTINGS.tagline,
     siteUrl: raw.siteUrl ?? null,
-    logoLight: normalizeMedia(raw.logoLight),
-    logoDark: normalizeMedia(raw.logoDark),
+    logoLight: normalizeMedia(raw.logoLight) ?? DEFAULT_MASTER_LOGO_LIGHT,
+    logoDark: normalizeMedia(raw.logoDark) ?? DEFAULT_MASTER_LOGO_DARK,
     favicon: normalizeMedia(raw.favicon),
     announcement: raw.announcement ?? null,
     primaryCta: raw.primaryCta ?? FALLBACK_GLOBAL_SETTINGS.primaryCta,
@@ -151,11 +234,12 @@ export function normalizeGlobalSettings(
     defaultSeoDescription:
       raw.defaultSeoDescription ??
       FALLBACK_GLOBAL_SETTINGS.defaultSeoDescription,
+    conversionConfig: normalizeConversionConfig(raw.conversionConfig),
   };
 }
 
 const GLOBAL_SETTING_QUERY =
-  "/api/global-setting?populate[logoLight]=true&populate[logoDark]=true&populate[favicon]=true&populate[announcement]=true&populate[primaryCta]=true&populate[secondaryCta]=true&populate[socialLinks]=true&populate[legalLinks]=true";
+  "/api/global-setting?populate[logoLight]=true&populate[logoDark]=true&populate[favicon]=true&populate[announcement]=true&populate[primaryCta]=true&populate[secondaryCta]=true&populate[socialLinks]=true&populate[legalLinks]=true&populate[conversionConfig][populate][primaryCta]=true&populate[conversionConfig][populate][secondaryCta]=true";
 
 const NAVIGATION_MENUS_QUERY =
   "/api/navigation-menus?populate[items][populate]=children&populate[footerColumns][populate]=links";

@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import {
+  buildApiCacheHeaders,
+  buildSecurityHeaders,
+} from "./lib/security/headers";
 
 function buildStrapiImagePatterns(): NonNullable<
   NextConfig["images"]
@@ -40,8 +44,26 @@ function buildStrapiImagePatterns(): NonNullable<
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  ...(process.env.NEXT_OUTPUT_STANDALONE === "true"
+    ? { output: "standalone" }
+    : {}),
   images: {
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "inline",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: buildStrapiImagePatterns(),
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: buildSecurityHeaders(),
+      },
+      {
+        source: "/api/(.*)",
+        headers: buildApiCacheHeaders(),
+      },
+    ];
   },
 };
 

@@ -2,14 +2,13 @@ import {
   ButtonLink,
   Card,
   Container,
-  Heading,
   Section,
-  Text,
 } from "@/components/ui";
 import {
   isAllowedVideoEmbedUrl,
   isSafeLinkUrl,
 } from "@/lib/content/safe-rich-text";
+import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type {
   CtaBannerSectionData,
   FormPlaceholderSectionData,
@@ -57,15 +56,18 @@ export function ImageGallerySection({
         />
         <div className={`mt-8 grid gap-6 ${colClass}`}>
           {items.map((item, idx) => (
-            <figure key={idx} className="space-y-2">
+            <figure
+              key={idx}
+              className="space-y-2.5 rounded-xl border border-border bg-surface p-2.5 shadow-2xs"
+            >
               <CmsMediaImage
                 media={item.image}
                 altOverride={item.altOverride}
                 fallbackAlt={item.caption || section.heading}
-                className="aspect-16/10 w-full rounded-lg border border-border object-cover"
+                className="aspect-16/10 w-full rounded-lg object-cover"
               />
               {item.caption ? (
-                <figcaption className="text-xs text-navy-muted">
+                <figcaption className="px-1.5 pb-1 text-xs text-navy-muted">
                   {item.caption}
                 </figcaption>
               ) : null}
@@ -100,7 +102,7 @@ export function VideoSection({ section }: { section: VideoEmbedSectionData }) {
           intro={section.caption}
           surface={surface}
         />
-        <div className="mt-8 aspect-video overflow-hidden rounded-lg border border-border bg-navy-deep">
+        <div className="mt-8 aspect-video overflow-hidden rounded-2xl border border-border bg-navy-deep shadow-[0_18px_42px_-18px_rgba(37,59,83,0.18)]">
           {hasAllowedEmbed && section.embedUrl ? (
             <iframe
               src={section.embedUrl}
@@ -140,34 +142,32 @@ export function CtaBannerSection({
       spacing={section.spacing ?? "default"}
       data-cta-variant={section.variant ?? "banner"}
     >
-      <Container size="default">
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+      <Container size="wide">
+        <div
+          className={`flex flex-col items-start justify-between gap-8 rounded-2xl border p-8 sm:p-10 lg:flex-row lg:items-center ${
+            isDark
+              ? "border-[#38506B] bg-navy-deep/30"
+              : "border-border bg-surface mist-card-elevation"
+          }`}
+        >
           <div className="max-w-2xl">
-            {section.eyebrow ? (
-              <Text
-                variant="eyebrow"
-                className={isDark ? "text-gold" : "text-teal-deep"}
-              >
-                {section.eyebrow}
-              </Text>
-            ) : null}
-            <Heading as="h2" className={section.eyebrow ? "mt-2" : ""}>
-              {section.heading}
-            </Heading>
-            {section.body ? (
-              <Text
-                variant="lead"
-                className={`mt-3 ${isDark ? "text-sand/90" : "text-navy-muted"}`}
-              >
-                {section.body}
-              </Text>
-            ) : null}
+            <SectionHeader
+              eyebrow={section.eyebrow}
+              heading={section.heading}
+              intro={section.body}
+              surface={surface}
+            />
           </div>
           <div className="shrink-0">
             <SectionCtaPair
               primaryCta={section.primaryCta}
               secondaryCta={section.secondaryCta}
               surface={surface}
+              placement={
+                section.variant === "footer_cta"
+                  ? "end-of-page-cta"
+                  : "cta-banner"
+              }
             />
           </div>
         </div>
@@ -182,7 +182,7 @@ export function FormPlaceholderSection({
   section: FormPlaceholderSectionData;
 }) {
   const surface = section.surface ?? "sand";
-  const cardSurface = surface === "sand" ? "ivory" : surface === "ivory" ? "sand" : "navy";
+  const cardSurface = surface === "navy" ? "navy" : "white";
   const route =
     section.targetRoute && isSafeLinkUrl(section.targetRoute)
       ? section.targetRoute
@@ -201,10 +201,21 @@ export function FormPlaceholderSection({
             eyebrow={section.eyebrow}
             heading={section.heading}
             intro={section.intro}
-            surface={cardSurface}
+            surface={surface === "navy" ? "navy" : "ivory"}
           />
           <div className="mt-6">
-            <ButtonLink href={route} variant="primary">
+            <ButtonLink
+              href={route}
+              variant="primary"
+              {...buildCtaTrackingProps(
+                {
+                  label: section.ctaLabel || "Get a Quote",
+                  trackingId: `form-${section.formKind ?? "quote"}`,
+                },
+                "form-placeholder",
+                section.formKind ?? "quote"
+              )}
+            >
               {section.ctaLabel || "Get a Quote"}
             </ButtonLink>
           </div>

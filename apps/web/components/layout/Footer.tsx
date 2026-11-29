@@ -1,7 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Container } from "@/components/ui";
+import {
+  ArrowUpRightIcon,
+  Container,
+  MailIcon,
+  MapPinIcon,
+} from "@/components/ui";
 import { isLocalMediaUrl } from "@/lib/strapi/client";
+import { DEFAULT_MASTER_LOGO_DARK } from "@/lib/strapi/global";
 import type { CmsLink, SiteLayoutData } from "@/types/cms";
 
 export interface FooterProps {
@@ -10,7 +16,7 @@ export interface FooterProps {
 
 function FooterNavLink({ link }: { link: CmsLink }) {
   const className =
-    "inline-flex min-h-9 items-center text-sm text-sand/90 transition-colors duration-150 hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas";
+    "inline-flex min-h-8 items-center text-sm text-mist transition-colors duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
   if (link.isExternal || link.openInNewTab) {
     return (
@@ -33,41 +39,35 @@ function FooterNavLink({ link }: { link: CmsLink }) {
 }
 
 /**
- * Global site footer on Deep Navy surface driven by Strapi Global Settings and Navigation Menus.
+ * Contrast Mist Navy footer driven by Strapi Global Settings and Navigation Menus.
  */
 export function Footer({ layout }: FooterProps) {
   const { global, footerColumns } = layout;
-  const logo = global.logoDark;
+  const logo = global.logoDark ?? DEFAULT_MASTER_LOGO_DARK;
 
   return (
-    <footer className="border-t border-[#3A4F68] bg-navy text-canvas [&_*]:focus-visible:outline-canvas">
-      <Container size="wide" className="py-12 sm:py-16">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+    <footer className="border-t border-[#38506B] bg-navy text-canvas [&_*]:focus-visible:outline-white">
+      <Container size="wide" className="py-14 sm:py-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Brand & Contact Summary */}
           <div className="space-y-4 lg:col-span-4">
             <Link
               href="/"
               aria-label={`${global.siteName} home`}
-              className="inline-flex min-h-11 items-center rounded-md"
+              className="inline-flex min-h-11 items-center rounded-lg"
             >
-              {logo?.url ? (
-                <Image
-                  src={logo.url}
-                  alt={logo.alternativeText || `${global.siteName} logo`}
-                  width={logo.width ?? 180}
-                  height={logo.height ?? 40}
-                  unoptimized={isLocalMediaUrl(logo.url)}
-                  className="h-9 w-auto"
-                />
-              ) : (
-                <span className="text-lg font-bold tracking-[0.14em] text-canvas uppercase">
-                  {global.siteName}
-                </span>
-              )}
+              <Image
+                src={logo.url}
+                alt={logo.alternativeText || `${global.siteName} logo`}
+                width={logo.width ?? 2009}
+                height={logo.height ?? 344}
+                unoptimized={isLocalMediaUrl(logo.url)}
+                className="h-9 w-auto sm:h-10"
+              />
             </Link>
 
             {global.tagline ? (
-              <p className="text-xs font-semibold tracking-[0.12em] text-gold uppercase">
+              <p className="text-xs font-semibold tracking-[0.14em] text-mist uppercase">
                 {global.tagline}
               </p>
             ) : null}
@@ -81,12 +81,13 @@ export function Footer({ layout }: FooterProps) {
             {(global.contactEmail ||
               global.contactPhone ||
               global.contactLocation) && (
-              <address className="space-y-1.5 pt-2 text-sm not-italic text-sand/90">
+              <address className="space-y-2 pt-2 text-sm not-italic text-mist">
                 {global.contactEmail ? (
-                  <div>
+                  <div className="flex items-center gap-2">
+                    <MailIcon className="h-4 w-4 text-teal" />
                     <a
                       href={`mailto:${global.contactEmail}`}
-                      className="hover:text-canvas hover:underline underline-offset-4"
+                      className="transition-colors hover:text-white hover:underline underline-offset-4"
                     >
                       {global.contactEmail}
                     </a>
@@ -96,14 +97,17 @@ export function Footer({ layout }: FooterProps) {
                   <div>
                     <a
                       href={`tel:${global.contactPhone.replace(/\s+/g, "")}`}
-                      className="hover:text-canvas hover:underline underline-offset-4"
+                      className="transition-colors hover:text-white hover:underline underline-offset-4"
                     >
                       {global.contactPhone}
                     </a>
                   </div>
                 ) : null}
                 {global.contactLocation ? (
-                  <div>{global.contactLocation}</div>
+                  <div className="flex items-center gap-2">
+                    <MapPinIcon className="h-4 w-4 text-teal" />
+                    <span>{global.contactLocation}</span>
+                  </div>
                 ) : null}
               </address>
             )}
@@ -111,7 +115,7 @@ export function Footer({ layout }: FooterProps) {
             {global.socialLinks.length > 0 ? (
               <ul
                 aria-label="Social and contact links"
-                className="flex flex-wrap gap-3 pt-2"
+                className="flex flex-wrap gap-2.5 pt-2"
               >
                 {global.socialLinks.map((social) => {
                   const isMailto = social.url.startsWith("mailto:");
@@ -121,9 +125,12 @@ export function Footer({ layout }: FooterProps) {
                         href={social.url}
                         target={isMailto ? undefined : "_blank"}
                         rel={isMailto ? undefined : "noopener noreferrer"}
-                        className="inline-flex min-h-9 items-center rounded-md border border-[#3A4F68] px-3 py-1.5 text-xs font-medium text-canvas transition-colors duration-150 hover:border-gold hover:text-gold"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#38506B] bg-white/5 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:border-teal hover:bg-white/10"
                       >
-                        {social.label}
+                        <span>{social.label}</span>
+                        {!isMailto ? (
+                          <ArrowUpRightIcon className="h-3.5 w-3.5 text-mist" />
+                        ) : null}
                       </a>
                     </li>
                   );
@@ -136,10 +143,10 @@ export function Footer({ layout }: FooterProps) {
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:col-span-8">
             {footerColumns.map((column) => (
               <div key={column.title}>
-                <h2 className="text-xs font-semibold tracking-[0.12em] text-gold uppercase">
+                <h2 className="text-xs font-semibold tracking-[0.14em] text-mist uppercase">
                   {column.title}
                 </h2>
-                <ul className="mt-4 space-y-1.5">
+                <ul className="mt-4 space-y-2">
                   {column.links.map((link) => (
                     <li key={`${link.label}-${link.url}`}>
                       <FooterNavLink link={link} />
@@ -152,7 +159,7 @@ export function Footer({ layout }: FooterProps) {
         </div>
 
         {/* Bottom Copyright & Legal Links */}
-        <div className="mt-12 flex flex-col gap-4 border-t border-[#3A4F68] pt-8 text-xs text-sand/85 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-[#38506B] pt-7 text-xs text-mist sm:flex-row sm:items-center sm:justify-between">
           <p>{global.copyrightText}</p>
           {global.legalLinks.length > 0 ? (
             <nav aria-label="Legal navigation">

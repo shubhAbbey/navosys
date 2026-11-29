@@ -28,6 +28,12 @@ export function resolveStrapiMediaUrl(url: string | null | undefined): string | 
 }
 
 export function isLocalMediaUrl(url: string): boolean {
+  if (url.startsWith("/")) {
+    return true;
+  }
+  if (/\.svg(?:[?#].*)?$/i.test(url)) {
+    return true;
+  }
   try {
     const parsed = new URL(url);
     return (
@@ -74,7 +80,10 @@ export async function fetchStrapi<T>(
       signal: AbortSignal.timeout(options.timeoutMs ?? 4000),
     };
 
-    if (options.cache === "no-store") {
+    if (
+      options.cache === "no-store" ||
+      (process.env.NODE_ENV === "development" && !options.cache)
+    ) {
       fetchInit.cache = "no-store";
     } else {
       fetchInit.next = {

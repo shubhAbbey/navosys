@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { Badge, Card, Container, Heading, Section, Text } from "@/components/ui";
+import {
+  ArrowRightIcon,
+  Badge,
+  CapabilityIcon,
+  Card,
+  Container,
+  Heading,
+  Section,
+  Text,
+} from "@/components/ui";
 import { isSafeLinkUrl, parseSafeRichText } from "@/lib/content/safe-rich-text";
 import type {
   CardGridSectionData,
@@ -16,6 +25,7 @@ import {
 export function RichTextSection({ section }: { section: RichTextSectionData }) {
   const surface = section.surface ?? "ivory";
   const isDark = surface === "navy";
+  const isMist = surface === "sand";
   const blocks = parseSafeRichText(section.content);
 
   return (
@@ -30,14 +40,20 @@ export function RichTextSection({ section }: { section: RichTextSectionData }) {
           heading={section.heading}
           surface={surface}
         />
-        <div className={`space-y-4 ${section.heading ? "mt-6" : ""}`}>
+        <div
+          className={`space-y-4 ${section.heading ? "mt-6" : ""} ${
+            !isDark
+              ? "rounded-xl border border-border bg-surface p-6 shadow-2xs sm:p-8"
+              : ""
+          }`.trim()}
+        >
           {blocks.map((block, index) => {
             if (block.type === "heading") {
               return (
                 <Heading
                   key={index}
                   as={block.level === 2 ? "h2" : "h3"}
-                  className="pt-2"
+                  className={`pt-2 ${isDark ? "text-white" : "text-ink"}`}
                 >
                   {block.text}
                 </Heading>
@@ -48,7 +64,11 @@ export function RichTextSection({ section }: { section: RichTextSectionData }) {
                 <ul
                   key={index}
                   className={`list-disc space-y-2 pl-5 ${
-                    isDark ? "text-sand/90" : "text-navy-muted"
+                    isDark
+                      ? "text-sand/90"
+                      : isMist
+                        ? "text-slate-muted"
+                        : "text-navy-muted"
                   }`}
                 >
                   {block.items.map((item, idx) => (
@@ -60,7 +80,13 @@ export function RichTextSection({ section }: { section: RichTextSectionData }) {
             return (
               <Text
                 key={index}
-                className={isDark ? "text-sand/90" : "text-navy-muted"}
+                className={
+                  isDark
+                    ? "text-sand/90"
+                    : isMist
+                      ? "text-slate-muted"
+                      : "text-navy-muted"
+                }
               >
                 {block.text}
               </Text>
@@ -81,7 +107,7 @@ const GRID_COLUMN_CLASSES = {
 export function CardGridSection({ section }: { section: CardGridSectionData }) {
   const surface = section.surface ?? "ivory";
   const isDark = surface === "navy";
-  const cardSurface = surface === "ivory" ? "sand" : surface === "sand" ? "ivory" : "navy";
+  const cardSurface = isDark ? "navy" : "white";
   const items = [...(section.items ?? [])].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0)
   );
@@ -109,27 +135,43 @@ export function CardGridSection({ section }: { section: CardGridSectionData }) {
                 key={`${item.title}-${idx}`}
                 surface={cardSurface}
                 interactive={Boolean(item.href)}
-                className="flex flex-col justify-between"
+                className="group flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    {item.eyebrow ? (
-                      <Text
-                        variant="eyebrow"
-                        className={isDark ? "text-gold" : "text-teal-deep"}
-                      >
-                        {item.eyebrow}
-                      </Text>
-                    ) : null}
-                    {item.badge ? (
-                      <Badge variant={isDark ? "gold" : "neutral"}>
-                        {item.badge}
-                      </Badge>
-                    ) : null}
+                  <div className="flex items-start justify-between gap-3">
+                    <span
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+                        isDark
+                          ? "border-[#38506B] bg-white/10 text-mist"
+                          : "border-border bg-canvas text-navy"
+                      }`}
+                    >
+                      <CapabilityIcon
+                        hint={`${item.eyebrow ?? ""} ${item.title} ${section.heading ?? ""}`}
+                        className="h-5 w-5"
+                      />
+                    </span>
+
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {item.eyebrow ? (
+                        <Text
+                          variant="eyebrow"
+                          className={isDark ? "text-mist" : "text-teal"}
+                        >
+                          {item.eyebrow}
+                        </Text>
+                      ) : null}
+                      {item.badge ? (
+                        <Badge variant={isDark ? "navy" : "neutral"}>
+                          {item.badge}
+                        </Badge>
+                      ) : null}
+                    </div>
                   </div>
+
                   <Heading
                     as="h3"
-                    className={item.eyebrow || item.badge ? "mt-3" : ""}
+                    className={`mt-5 ${isDark ? "text-white" : "text-ink"}`}
                   >
                     {item.title}
                   </Heading>
@@ -144,16 +186,17 @@ export function CardGridSection({ section }: { section: CardGridSectionData }) {
                 </div>
 
                 {item.href && isSafeLinkUrl(item.href) ? (
-                  <div className="mt-5">
+                  <div className="mt-6 border-t border-border/70 pt-4">
                     <Link
                       href={item.href}
-                      className={`inline-flex items-center text-sm font-semibold underline underline-offset-4 ${
+                      className={`inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${
                         isDark
-                          ? "text-gold hover:text-canvas"
-                          : "text-teal-deep hover:text-navy"
+                          ? "text-mist hover:text-white"
+                          : "text-navy hover:text-hover-accent"
                       }`}
                     >
-                      {item.ctaLabel || "Learn more"}
+                      <span>{item.ctaLabel || "Learn more"}</span>
+                      <ArrowRightIcon className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                     </Link>
                   </div>
                 ) : null}
@@ -198,44 +241,51 @@ export function ProcessStepsSection({
           <ol
             className={
               isTimeline
-                ? "mt-10 space-y-6 border-l-2 border-gold pl-6"
+                ? "mt-10 space-y-5 border-l-2 border-mist pl-6"
                 : "mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
             }
           >
             {steps.map((step, idx) => (
               <li
                 key={`${step.title}-${idx}`}
-                className={`rounded-lg border p-6 ${
+                className={`flex flex-col justify-between rounded-xl border p-6 ${
                   isDark
-                    ? "border-[#3A4F68] bg-navy-deep/40"
-                    : surface === "sand"
-                      ? "border-border bg-canvas"
-                      : "border-border bg-sand"
+                    ? "border-[#38506B] bg-navy-deep/40"
+                    : "border-border bg-surface mist-card-elevation"
                 }`}
               >
-                <span
-                  className={`text-xs font-semibold tracking-wider uppercase ${
-                    isDark ? "text-gold" : "text-teal-deep"
-                  }`}
-                >
-                  {step.stepNumber || `Step ${idx + 1}`}
-                </span>
-                <Heading as="h3" className="mt-2">
-                  {step.title}
-                </Heading>
-                {step.description ? (
-                  <Text
-                    className={`mt-2 text-sm ${
-                      isDark ? "text-sand/90" : "text-navy-muted"
+                <div>
+                  <span
+                    className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold tracking-wider uppercase ${
+                      isDark
+                        ? "bg-white/10 text-mist"
+                        : "bg-sand text-navy"
                     }`}
                   >
-                    {step.description}
-                  </Text>
-                ) : null}
+                    {step.stepNumber || `Step ${String(idx + 1).padStart(2, "0")}`}
+                  </span>
+                  <Heading
+                    as="h3"
+                    className={`mt-3.5 ${isDark ? "text-white" : "text-ink"}`}
+                  >
+                    {step.title}
+                  </Heading>
+                  {step.description ? (
+                    <Text
+                      className={`mt-2 text-sm ${
+                        isDark ? "text-sand/90" : "text-navy-muted"
+                      }`}
+                    >
+                      {step.description}
+                    </Text>
+                  ) : null}
+                </div>
                 {step.deliverable ? (
                   <p
-                    className={`mt-3 text-xs font-medium ${
-                      isDark ? "text-gold" : "text-navy"
+                    className={`mt-5 border-t pt-3 text-xs font-medium ${
+                      isDark
+                        ? "border-[#38506B] text-mist"
+                        : "border-border text-navy"
                     }`}
                   >
                     Deliverable: {step.deliverable}
@@ -275,23 +325,29 @@ export function ComparisonTableSection({
           surface={surface}
         />
 
-        <div className="mt-8 overflow-x-auto rounded-lg border border-border">
+        <div
+          className={`mt-8 overflow-x-auto rounded-xl border ${
+            isDark
+              ? "border-[#38506B] bg-navy-deep/30"
+              : "border-border bg-surface mist-card-elevation"
+          }`}
+        >
           <table className="w-full border-collapse text-left text-sm">
             <thead
               className={
                 isDark
-                  ? "bg-navy-deep text-canvas"
-                  : "bg-sand text-navy"
+                  ? "bg-navy-deep text-white"
+                  : "border-b border-border bg-sand/75 text-navy"
               }
             >
               <tr>
-                <th scope="col" className="px-4 py-3.5 font-semibold">
+                <th scope="col" className="px-5 py-4 font-semibold">
                   Capability
                 </th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">
+                <th scope="col" className="px-5 py-4 font-semibold">
                   {section.primaryColumnLabel}
                 </th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">
+                <th scope="col" className="px-5 py-4 font-semibold">
                   {section.secondaryColumnLabel}
                 </th>
               </tr>
@@ -303,16 +359,33 @@ export function ComparisonTableSection({
                   className={
                     row.highlight
                       ? isDark
-                        ? "bg-navy-deep/50"
-                        : "bg-sand/50"
+                        ? "bg-white/5"
+                        : "bg-canvas"
                       : ""
                   }
                 >
-                  <th scope="row" className="px-4 py-3.5 font-medium">
+                  <th
+                    scope="row"
+                    className={`px-5 py-4 font-medium ${
+                      isDark ? "text-white" : "text-ink"
+                    }`}
+                  >
                     {row.feature}
                   </th>
-                  <td className="px-4 py-3.5">{row.primaryValue}</td>
-                  <td className="px-4 py-3.5">{row.secondaryValue}</td>
+                  <td
+                    className={`px-5 py-4 ${
+                      isDark ? "text-sand/90" : "text-navy-muted"
+                    }`}
+                  >
+                    {row.primaryValue}
+                  </td>
+                  <td
+                    className={`px-5 py-4 ${
+                      isDark ? "text-sand/90" : "text-navy-muted"
+                    }`}
+                  >
+                    {row.secondaryValue}
+                  </td>
                 </tr>
               ))}
             </tbody>

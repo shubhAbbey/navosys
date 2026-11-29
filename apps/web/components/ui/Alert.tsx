@@ -7,19 +7,19 @@ const ALERT_STYLES: Record<
   { container: string; label: string }
 > = {
   info: {
-    container: "bg-sand text-navy border-border-strong",
+    container: "bg-surface text-ink border-border border-l-navy",
     label: "Notice",
   },
   success: {
-    container: "bg-success-surface text-success border-success",
+    container: "bg-success-surface text-success border-success/40 border-l-success",
     label: "Success",
   },
   warning: {
-    container: "bg-warning-surface text-warning border-warning",
+    container: "bg-warning-surface text-warning border-warning/40 border-l-warning",
     label: "Warning",
   },
   error: {
-    container: "bg-error-surface text-error border-error",
+    container: "bg-error-surface text-error border-error/40 border-l-error",
     label: "Error",
   },
 };
@@ -31,7 +31,7 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Accessible status banner pairing explicit text labels with contrast-tested borders and surfaces.
+ * Accessible status banner pairing explicit text labels with Mist Blue borders and surfaces.
  */
 export function Alert({
   variant = "info",
@@ -46,7 +46,7 @@ export function Alert({
   return (
     <div
       role={role}
-      className={`rounded-md border-l-4 border px-4 py-3 text-sm ${style.container} ${className}`.trim()}
+      className={`rounded-lg border border-l-4 px-4 py-3.5 text-sm shadow-2xs ${style.container} ${className}`.trim()}
       {...rest}
     >
       <p className="font-semibold">{title ?? style.label}</p>

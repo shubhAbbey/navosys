@@ -1,0 +1,33 @@
+{
+  "kind": "collectionType",
+  "collectionName": "form_definitions",
+  "info": {
+    "singularName": "form-definition",
+    "pluralName": "form-definitions",
+    "displayName": "Form Definition",
+    "description": "CMS-configured field definitions, consent copy, and options for Contact, Quote, Consultation, and Assessment forms"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "formKind": {
+      "type": "enumeration",
+      "enum": ["contact", "quote", "consultation", "assessment"],
+      "required": true,
+      "unique": true
+    },
+    "title": { "type": "string", "required": true },
+    "slug": { "type": "uid", "targetField": "title", "required": true },
+    "eyebrow": { "type": "string" },
+    "heading": { "type": "string", "required": true },
+    "intro": { "type": "text" },
+    "submitLabel": { "type": "string", "default": "Submit Inquiry", "required": true },
+    "successHeading": { "type": "string", "required": true },
+    "successBody": { "type": "text", "required": true },
+    "privacyConsentText": { "type": "text", "required": true },
+    "fieldsConfig": { "type": "json", "required": true },
+    "selectOptions": { "type": "json" }
+  }
+}
