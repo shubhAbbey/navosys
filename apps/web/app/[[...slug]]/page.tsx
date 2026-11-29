@@ -358,8 +358,8 @@ export default async function CmsCatchAllPage({
             className="flex min-h-[65vh] items-center"
           >
             <Container size="narrow">
-              <Card surface="sand">
-                <Badge variant="gold">
+              <Card surface="white">
+                <Badge variant="teal">
                   Phase 08 — Dynamic Services Ready
                 </Badge>
                 <Heading as="h1" id="foundation-heading" className="mt-4">

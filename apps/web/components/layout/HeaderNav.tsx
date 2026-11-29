@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ButtonLink } from "@/components/ui";
+import {
+  ButtonLink,
+  ChevronDownIcon,
+  CloseIcon,
+  MenuIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@/components/ui";
 import type { CmsCta, CmsNavItem } from "@/types/cms";
 
 export interface HeaderNavProps {
@@ -11,17 +19,40 @@ export interface HeaderNavProps {
   secondaryCta: CmsCta | null;
 }
 
+function isNavItemActive(pathname: string | null, item: CmsNavItem): boolean {
+  if (!pathname) {
+    return false;
+  }
+  const cleanUrl = item.url.replace(/\/+$/, "") || "/";
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  if (cleanUrl === "/") {
+    return cleanPath === "/";
+  }
+  if (cleanPath === cleanUrl || cleanPath.startsWith(`${cleanUrl}/`)) {
+    return true;
+  }
+  return item.children.some((child) => {
+    const childUrl = child.url.replace(/\/+$/, "") || "/";
+    return (
+      childUrl !== "/" &&
+      (cleanPath === childUrl || cleanPath.startsWith(`${childUrl}/`))
+    );
+  });
+}
+
 function NavLinkElement({
   href,
   isExternal,
   className,
   onClick,
+  ariaCurrent,
   children,
 }: {
   href: string;
   isExternal: boolean;
   className: string;
   onClick?: () => void;
+  ariaCurrent?: "page" | undefined;
   children: React.ReactNode;
 }) {
   if (isExternal) {
@@ -38,20 +69,26 @@ function NavLinkElement({
     );
   }
   return (
-    <Link href={href} className={className} onClick={onClick}>
+    <Link
+      href={href}
+      aria-current={ariaCurrent}
+      className={className}
+      onClick={onClick}
+    >
       {children}
     </Link>
   );
 }
 
 /**
- * Accessible, keyboard-navigable desktop dropdown navigation and responsive mobile drawer.
+ * Accessible, keyboard-navigable desktop dropdown navigation and polished mobile drawer.
  */
 export function HeaderNav({
   items,
   primaryCta,
   secondaryCta,
 }: HeaderNavProps) {
+  const pathname = usePathname();
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
@@ -86,7 +123,7 @@ export function HeaderNav({
   const mobileDrawerId = `${baseId}-mobile-drawer`;
 
   return (
-    <div ref={navContainerRef} className="flex items-center gap-3">
+    <div ref={navContainerRef} className="flex items-center gap-4">
       {/* Desktop Navigation */}
       <nav aria-label="Main navigation" className="hidden lg:block">
         <ul className="flex items-center gap-1">
@@ -94,6 +131,7 @@ export function HeaderNav({
             const hasChildren = item.children.length > 0;
             const itemKey = `${item.label}-${item.url}`;
             const isOpen = openDesktopMenu === itemKey;
+            const isActive = isNavItemActive(pathname, item);
             const submenuId = `${baseId}-submenu-${item.label
               .toLowerCase()
               .replace(/[^a-z0-9]+/g, "-")}`;
@@ -103,8 +141,13 @@ export function HeaderNav({
                 <NavLinkElement
                   href={item.url}
                   isExternal={item.isExternal}
+                  ariaCurrent={isActive ? "page" : undefined}
                   onClick={() => setOpenDesktopMenu(null)}
-                  className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-navy transition-colors duration-150 hover:bg-sand/70 hover:text-navy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                  className={`relative inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                    isActive
+                      ? "text-navy after:absolute after:right-3 after:bottom-0.5 after:left-3 after:h-0.5 after:rounded-full after:bg-navy"
+                      : "text-navy-muted hover:bg-canvas hover:text-navy"
+                  }`}
                 >
                   {item.label}
                 </NavLinkElement>
@@ -119,22 +162,23 @@ export function HeaderNav({
                       onClick={() =>
                         setOpenDesktopMenu(isOpen ? null : itemKey)
                       }
-                      className="inline-flex h-9 w-8 items-center justify-center rounded-md text-navy hover:bg-sand/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                      className={`inline-flex h-8 w-7 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                        isOpen
+                          ? "bg-sand text-navy"
+                          : "text-navy-muted hover:bg-canvas hover:text-navy"
+                      }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`text-xs transition-transform duration-150 ${
+                      <ChevronDownIcon
+                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
                           isOpen ? "rotate-180" : ""
                         }`}
-                      >
-                        ▾
-                      </span>
+                      />
                     </button>
 
                     {isOpen ? (
                       <ul
                         id={submenuId}
-                        className="absolute top-full left-0 z-50 mt-2 w-72 rounded-lg border border-border bg-canvas p-2 shadow-md"
+                        className="absolute top-full left-0 z-50 mt-2.5 w-76 rounded-xl border border-border bg-surface p-2 shadow-[0_16px_36px_-14px_rgba(37,59,83,0.16)]"
                       >
                         {item.children.map((child) => (
                           <li key={`${child.label}-${child.url}`}>
@@ -142,13 +186,13 @@ export function HeaderNav({
                               href={child.url}
                               isExternal={child.isExternal}
                               onClick={() => setOpenDesktopMenu(null)}
-                              className="block rounded-md px-3 py-2.5 transition-colors duration-150 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                              className="group block rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                             >
-                              <span className="block text-sm font-medium text-navy">
+                              <span className="block text-sm font-medium text-ink transition-colors group-hover:text-navy">
                                 {child.label}
                               </span>
                               {child.description ? (
-                                <span className="mt-0.5 block text-xs text-navy-muted">
+                                <span className="mt-0.5 block text-xs leading-relaxed text-navy-muted">
                                   {child.description}
                                 </span>
                               ) : null}
@@ -170,7 +214,7 @@ export function HeaderNav({
         {secondaryCta && secondaryCta.isVisible !== false ? (
           <ButtonLink
             href={secondaryCta.url}
-            variant={secondaryCta.variant || "outline"}
+            variant={secondaryCta.variant || "secondary"}
             size="sm"
           >
             {secondaryCta.label}
@@ -194,16 +238,26 @@ export function HeaderNav({
         aria-controls={mobileDrawerId}
         aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
         onClick={() => setMobileOpen((prev) => !prev)}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-strong bg-canvas px-3 text-sm font-medium text-navy hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy lg:hidden"
+        className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-navy transition-colors duration-150 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy lg:hidden"
       >
-        {mobileOpen ? "Close" : "Menu"}
+        {mobileOpen ? (
+          <>
+            <CloseIcon className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only">Close</span>
+          </>
+        ) : (
+          <>
+            <MenuIcon className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only">Menu</span>
+          </>
+        )}
       </button>
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen ? (
         <div
           id={mobileDrawerId}
-          className="absolute top-full right-0 left-0 z-50 border-b border-border bg-canvas shadow-md lg:hidden"
+          className="absolute top-full right-0 left-0 z-50 border-b border-border bg-surface shadow-[0_18px_36px_-18px_rgba(37,59,83,0.18)] lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
@@ -214,6 +268,7 @@ export function HeaderNav({
                 const hasChildren = item.children.length > 0;
                 const itemKey = `${item.label}-${item.url}`;
                 const isGroupOpen = openMobileGroup === itemKey;
+                const isActive = isNavItemActive(pathname, item);
                 const groupId = `${baseId}-mobile-group-${item.label
                   .toLowerCase()
                   .replace(/[^a-z0-9]+/g, "-")}`;
@@ -221,14 +276,17 @@ export function HeaderNav({
                 return (
                   <li
                     key={itemKey}
-                    className="border-b border-border/60 pb-1 last:border-b-0"
+                    className="border-b border-border/70 pb-1 last:border-b-0"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <NavLinkElement
                         href={item.url}
                         isExternal={item.isExternal}
+                        ariaCurrent={isActive ? "page" : undefined}
                         onClick={() => setMobileOpen(false)}
-                        className="flex min-h-11 flex-1 items-center rounded-md px-2 text-base font-medium text-navy hover:bg-sand"
+                        className={`flex min-h-11 flex-1 items-center rounded-lg px-2.5 text-base font-medium transition-colors hover:bg-canvas ${
+                          isActive ? "bg-canvas text-navy" : "text-ink"
+                        }`}
                       >
                         {item.label}
                       </NavLinkElement>
@@ -241,11 +299,13 @@ export function HeaderNav({
                           onClick={() =>
                             setOpenMobileGroup(isGroupOpen ? null : itemKey)
                           }
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-navy hover:bg-sand"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-navy hover:bg-canvas"
                         >
-                          <span aria-hidden="true">
-                            {isGroupOpen ? "−" : "+"}
-                          </span>
+                          {isGroupOpen ? (
+                            <MinusIcon className="h-4 w-4" />
+                          ) : (
+                            <PlusIcon className="h-4 w-4" />
+                          )}
                         </button>
                       ) : null}
                     </div>
@@ -258,7 +318,7 @@ export function HeaderNav({
                               href={child.url}
                               isExternal={child.isExternal}
                               onClick={() => setMobileOpen(false)}
-                              className="flex min-h-11 items-center rounded-md px-2 text-sm text-navy-muted hover:bg-sand hover:text-navy"
+                              className="flex min-h-10 items-center rounded-lg px-2.5 text-sm text-navy-muted transition-colors hover:bg-canvas hover:text-navy"
                             >
                               {child.label}
                             </NavLinkElement>
@@ -271,11 +331,11 @@ export function HeaderNav({
               })}
             </ul>
 
-            <div className="flex flex-col gap-2.5 pt-3 sm:flex-row">
+            <div className="flex flex-col gap-2.5 pt-4 sm:flex-row">
               {secondaryCta && secondaryCta.isVisible !== false ? (
                 <ButtonLink
                   href={secondaryCta.url}
-                  variant={secondaryCta.variant || "outline"}
+                  variant={secondaryCta.variant || "secondary"}
                   size="md"
                   className="w-full sm:flex-1"
                   onClick={() => setMobileOpen(false)}

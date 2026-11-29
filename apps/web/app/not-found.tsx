@@ -18,7 +18,7 @@ export default function NotFound() {
         className="flex min-h-[65vh] items-center"
       >
         <Container size="narrow">
-          <Card surface="sand" className="mx-auto max-w-lg">
+          <Card surface="white" className="mx-auto max-w-lg">
             <Badge variant="neutral">404</Badge>
             <Heading as="h1" id="not-found-heading" className="mt-4">
               Page not found

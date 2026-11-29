@@ -1,11 +1,13 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
-export type CardSurface = "ivory" | "sand" | "navy";
+export type CardSurface = "ivory" | "sand" | "white" | "navy";
 
 const CARD_SURFACE_CLASSES: Record<CardSurface, string> = {
-  ivory: "bg-canvas text-navy border-border",
-  sand: "bg-sand text-navy border-border",
-  navy: "bg-navy text-canvas border-[#3A4F68]",
+  // Primary Mist Blue cards default to crisp White (#FFFFFF) with subtle #DFE7EE border
+  white: "bg-surface text-ink border-border mist-card-elevation",
+  ivory: "bg-surface text-ink border-border mist-card-elevation",
+  sand: "bg-canvas text-ink border-border shadow-2xs",
+  navy: "bg-navy text-white border-[#38506B]",
 };
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -15,22 +17,22 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Understated bordered card surface with restrained elevation and optional hover emphasis.
+ * Clean architectural card surface with subtle hairline border and restrained hover response.
  */
 export function Card({
-  surface = "ivory",
+  surface = "white",
   interactive = false,
   className = "",
   children,
   ...rest
 }: CardProps) {
   const interactiveClasses = interactive
-    ? "transition-colors duration-150 hover:border-border-strong"
+    ? "transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-teal"
     : "";
 
   return (
     <div
-      className={`rounded-lg border p-6 shadow-xs sm:p-8 ${CARD_SURFACE_CLASSES[surface]} ${interactiveClasses} ${className}`.trim()}
+      className={`rounded-xl border p-6 sm:p-7 ${CARD_SURFACE_CLASSES[surface]} ${interactiveClasses} ${className}`.trim()}
       {...rest}
     >
       {children}

@@ -6,12 +6,12 @@ import type {
 } from "react";
 
 const FIELD_CONTROL_BASE =
-  "w-full rounded-md border bg-canvas px-3.5 py-2.5 text-base text-navy placeholder:text-navy-muted/80 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:bg-sand disabled:opacity-70";
+  "w-full rounded-lg border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-navy-muted/75 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy disabled:cursor-not-allowed disabled:bg-canvas disabled:opacity-70";
 
 function getControlBorderClass(hasError?: boolean): string {
   return hasError
     ? "border-error focus-visible:outline-error"
-    : "border-border-strong hover:border-navy";
+    : "border-border-strong/55 hover:border-navy/60 focus-visible:border-navy";
 }
 
 export interface FormFieldProps {
@@ -39,10 +39,10 @@ export function FormField({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-navy">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
         {required ? (
-          <span className="ml-1 text-xs font-normal text-navy-muted">
+          <span className="ml-1.5 text-xs font-normal text-navy-muted">
             (Required)
           </span>
         ) : null}
@@ -143,13 +143,13 @@ export function Checkbox({
   return (
     <label
       htmlFor={id}
-      className="inline-flex min-h-11 cursor-pointer items-start gap-3 text-sm text-navy"
+      className="inline-flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink"
     >
       <input
         id={id}
         type="checkbox"
         aria-invalid={hasError || undefined}
-        className={`mt-1 h-4 w-4 shrink-0 rounded border-border-strong accent-teal-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${className}`.trim()}
+        className={`mt-1 h-4 w-4 shrink-0 rounded border-border-strong accent-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${className}`.trim()}
         {...rest}
       />
       <span>{label}</span>

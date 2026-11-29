@@ -4,14 +4,17 @@ export type SectionSurface = "ivory" | "sand" | "navy";
 export type SectionSpacing = "compact" | "default" | "spacious";
 
 const SURFACE_CLASSES: Record<SectionSurface, string> = {
+  // Primary Mist Blue Background (#F5F8FB)
   ivory: "bg-canvas text-navy",
+  // Secondary Mist Blue Background (#E2EBF3)
   sand: "bg-sand text-navy",
-  navy: "bg-navy text-canvas [&_*]:focus-visible:outline-canvas",
+  // Contrast Dark Navy Footer / Callout Surface (#253B53)
+  navy: "bg-navy text-white [&_*]:focus-visible:outline-white",
 };
 
 const SPACING_CLASSES: Record<SectionSpacing, string> = {
-  compact: "py-10 sm:py-12 lg:py-16",
-  default: "py-14 sm:py-20 lg:py-24",
+  compact: "py-12 sm:py-16 lg:py-20",
+  default: "py-16 sm:py-20 lg:py-24",
   spacious: "py-16 sm:py-24 lg:py-28",
 };
 
@@ -22,7 +25,7 @@ export interface SectionProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * Semantic section wrapper applying approved NAVOSYS surface contrast and generous vertical whitespace.
+ * Semantic section wrapper applying controlled Mist Blue background rhythm and whitespace.
  */
 export function Section({
   children,

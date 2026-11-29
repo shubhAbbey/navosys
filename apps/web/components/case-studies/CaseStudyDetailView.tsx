@@ -37,8 +37,12 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
 
   return (
     <>
-      <Section surface="ivory" spacing="spacious">
-        <Container size="wide">
+      <Section surface="ivory" spacing="spacious" className="relative overflow-hidden border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="mist-hero-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_30%,transparent_78%)]"
+        />
+        <Container size="wide" className="relative">
           <Breadcrumbs items={breadcrumbs} />
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -50,7 +54,7 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                 ) : null}
               </div>
 
-              <Heading as="h1" scale="display" className="mt-4">
+              <Heading as="h1" scale="display" className="mt-4 text-ink">
                 {caseStudy.title}
               </Heading>
               <Text variant="lead" className="mt-4 text-navy-muted">
@@ -63,7 +67,7 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                 </Text>
               ) : null}
 
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3.5">
                 {primaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={primaryCta.url}
@@ -75,7 +79,7 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                 {secondaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={secondaryCta.url}
-                    variant={secondaryCta.variant || "outline"}
+                    variant={secondaryCta.variant || "secondary"}
                   >
                     {secondaryCta.label}
                   </ButtonLink>
@@ -85,12 +89,14 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
 
             {caseStudy.featuredImage?.url ? (
               <div className="lg:col-span-5">
-                <CmsMediaImage
-                  media={caseStudy.featuredImage}
-                  altOverride={caseStudy.featuredImageAlt}
-                  fallbackAlt={caseStudy.title}
-                  className="aspect-4/3 w-full rounded-xl object-cover shadow-soft"
-                />
+                <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
+                  <CmsMediaImage
+                    media={caseStudy.featuredImage}
+                    altOverride={caseStudy.featuredImageAlt}
+                    fallbackAlt={caseStudy.title}
+                    className="aspect-4/3 w-full rounded-xl object-cover"
+                  />
+                </div>
               </div>
             ) : null}
           </div>
@@ -100,22 +106,22 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
       <Section surface="sand" spacing="default">
         <Container size="wide">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <Card surface="ivory">
-              <Text variant="eyebrow" className="text-teal-deep">
+            <Card surface="white">
+              <Text variant="eyebrow" className="text-navy">
                 01 · Challenge
               </Text>
-              <Heading as="h2" className="mt-2">
+              <Heading as="h2" className="mt-2 text-ink">
                 Problem Context
               </Heading>
               <Text className="mt-3 leading-relaxed text-navy-muted">
                 {caseStudy.challenge}
               </Text>
             </Card>
-            <Card surface="ivory">
-              <Text variant="eyebrow" className="text-teal-deep">
+            <Card surface="white">
+              <Text variant="eyebrow" className="text-navy">
                 02 · Solution
               </Text>
-              <Heading as="h2" className="mt-2">
+              <Heading as="h2" className="mt-2 text-ink">
                 Architectural Response
               </Heading>
               <Text className="mt-3 leading-relaxed text-navy-muted">
@@ -129,13 +135,13 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
       {approachBlocks.length > 0 ? (
         <Section surface="ivory" spacing="compact">
           <Container size="default">
-            <Text variant="eyebrow" className="text-teal-deep">
+            <Text variant="eyebrow" className="text-navy">
               03 · Approach
             </Text>
-            <Heading as="h2" className="mt-2">
+            <Heading as="h2" className="mt-2 text-ink">
               Delivery Sequence
             </Heading>
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-4 rounded-xl border border-border bg-surface p-6 shadow-2xs sm:p-8">
               {approachBlocks.map((block, index) => (
                 <Text key={index} className="leading-relaxed text-navy-muted">
                   {block.type === "paragraph"
@@ -203,29 +209,29 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
         caseStudy.relatedIndustries.length > 0) && (
         <Section surface="ivory" spacing="default" aria-labelledby="cs-related-links">
           <Container size="wide">
-            <Text variant="eyebrow" className="text-teal-deep">
+            <Text variant="eyebrow" className="text-navy">
               Connected Capabilities
             </Text>
-            <Heading as="h2" id="cs-related-links" className="mt-2">
+            <Heading as="h2" id="cs-related-links" className="mt-2 text-ink">
               Related Services & Industries
             </Heading>
 
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
               {caseStudy.relatedServices.map((svc) => (
-                <Card key={`svc-${svc.slug}`} surface="sand" interactive className="flex flex-col justify-between">
+                <Card key={`svc-${svc.slug}`} surface="white" interactive className="flex flex-col justify-between">
                   <div>
                     <Badge variant="neutral">Service</Badge>
-                    <Heading as="h3" className="mt-2">
+                    <Heading as="h3" className="mt-3 text-ink">
                       {svc.title}
                     </Heading>
                     <Text variant="muted" className="mt-2 text-sm">
                       {svc.summary}
                     </Text>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-border">
+                  <div className="mt-4 border-t border-border pt-3">
                     <Link
                       href={svc.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Explore service
                     </Link>
@@ -233,20 +239,20 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                 </Card>
               ))}
               {caseStudy.relatedIndustries.map((ind) => (
-                <Card key={`ind-${ind.slug}`} surface="sand" interactive className="flex flex-col justify-between">
+                <Card key={`ind-${ind.slug}`} surface="white" interactive className="flex flex-col justify-between">
                   <div>
                     <Badge variant="gold">Industry</Badge>
-                    <Heading as="h3" className="mt-2">
+                    <Heading as="h3" className="mt-3 text-ink">
                       {ind.title}
                     </Heading>
                     <Text variant="muted" className="mt-2 text-sm">
                       {ind.summary}
                     </Text>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-border">
+                  <div className="mt-4 border-t border-border pt-3">
                     <Link
                       href={ind.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Explore industry
                     </Link>

@@ -57,8 +57,12 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
 
   return (
     <>
-      <Section surface="ivory" spacing="spacious">
-        <Container size="wide">
+      <Section surface="ivory" spacing="spacious" className="relative overflow-hidden border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="mist-hero-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_30%,transparent_78%)]"
+        />
+        <Container size="wide" className="relative">
           <Breadcrumbs items={breadcrumbs} />
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -66,13 +70,13 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
               <Badge variant="gold">
                 {pillarMeta?.label ?? service.pillar}
               </Badge>
-              <Heading as="h1" scale="display" className="mt-4">
+              <Heading as="h1" scale="display" className="mt-4 text-ink">
                 {service.title}
               </Heading>
               <Text variant="lead" className="mt-4 text-navy-muted">
                 {service.summary}
               </Text>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3.5">
                 {primaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={primaryCta.url}
@@ -84,7 +88,7 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
                 {secondaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={secondaryCta.url}
-                    variant={secondaryCta.variant || "outline"}
+                    variant={secondaryCta.variant || "secondary"}
                   >
                     {secondaryCta.label}
                   </ButtonLink>
@@ -94,11 +98,14 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
 
             {service.featuredImage?.url ? (
               <div className="lg:col-span-5">
-                <CmsMediaImage
-                  media={service.featuredImage}
-                  altOverride={service.featuredImageAlt}
-                  fallbackAlt={service.title}
-                />
+                <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
+                  <CmsMediaImage
+                    media={service.featuredImage}
+                    altOverride={service.featuredImageAlt}
+                    fallbackAlt={service.title}
+                    className="h-auto w-full rounded-xl object-cover"
+                  />
+                </div>
               </div>
             ) : null}
           </div>
@@ -108,8 +115,8 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
       {descriptionBlocks.length > 0 ? (
         <Section surface="sand" spacing="default">
           <Container size="narrow">
-            <Heading as="h2">Overview</Heading>
-            <div className="mt-5 space-y-4">
+            <Heading as="h2" className="text-ink">Overview</Heading>
+            <div className="mt-5 space-y-4 rounded-xl border border-border bg-surface p-6 shadow-2xs sm:p-8">
               {descriptionBlocks.map((block, index) => {
                 if (block.type === "heading") {
                   return (
@@ -254,26 +261,28 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
       {service.relatedServices.length > 0 ? (
         <Section surface="sand" spacing="default">
           <Container size="wide">
-            <Text variant="eyebrow" className="text-teal-deep">
+            <Text variant="eyebrow" className="text-navy">
               Related Capabilities
             </Text>
-            <Heading as="h2" className="mt-2">
+            <Heading as="h2" className="mt-2 text-ink">
               Complementary Services
             </Heading>
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {service.relatedServices.map((rel) => (
                 <div
                   key={rel.slug}
-                  className="rounded-lg border border-border bg-canvas p-6"
+                  className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 mist-card-elevation transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-teal"
                 >
-                  <Heading as="h3">{rel.title}</Heading>
-                  <Text variant="muted" className="mt-2 text-sm">
-                    {rel.summary}
-                  </Text>
-                  <div className="mt-4">
+                  <div>
+                    <Heading as="h3" className="text-ink">{rel.title}</Heading>
+                    <Text variant="muted" className="mt-2 text-sm">
+                      {rel.summary}
+                    </Text>
+                  </div>
+                  <div className="mt-5 border-t border-border pt-4">
                     <Link
                       href={rel.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Explore service
                     </Link>

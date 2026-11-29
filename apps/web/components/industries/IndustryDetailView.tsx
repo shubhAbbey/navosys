@@ -37,14 +37,18 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
 
   return (
     <>
-      <Section surface="ivory" spacing="spacious">
-        <Container size="wide">
+      <Section surface="ivory" spacing="spacious" className="relative overflow-hidden border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="mist-hero-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_30%,transparent_78%)]"
+        />
+        <Container size="wide" className="relative">
           <Breadcrumbs items={breadcrumbs} />
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className={industry.featuredImage?.url ? "lg:col-span-7" : "lg:col-span-9"}>
               <Badge variant="gold">Industry Capability Blueprint</Badge>
-              <Heading as="h1" scale="display" className="mt-4">
+              <Heading as="h1" scale="display" className="mt-4 text-ink">
                 {industry.title}
               </Heading>
               <Text variant="lead" className="mt-4 text-navy-muted">
@@ -54,7 +58,7 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
                 Note: This overview describes NAVOSYS technical capabilities and architecture
                 patterns rather than named client endorsements or past deployment guarantees.
               </Text>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3.5">
                 {primaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={primaryCta.url}
@@ -66,7 +70,7 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
                 {secondaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={secondaryCta.url}
-                    variant={secondaryCta.variant || "outline"}
+                    variant={secondaryCta.variant || "secondary"}
                   >
                     {secondaryCta.label}
                   </ButtonLink>
@@ -76,12 +80,14 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
 
             {industry.featuredImage?.url ? (
               <div className="lg:col-span-5">
-                <CmsMediaImage
-                  media={industry.featuredImage}
-                  altOverride={industry.featuredImageAlt}
-                  fallbackAlt={industry.title}
-                  className="aspect-4/3 w-full rounded-xl object-cover shadow-soft"
-                />
+                <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
+                  <CmsMediaImage
+                    media={industry.featuredImage}
+                    altOverride={industry.featuredImageAlt}
+                    fallbackAlt={industry.title}
+                    className="aspect-4/3 w-full rounded-xl object-cover"
+                  />
+                </div>
               </div>
             ) : null}
           </div>
@@ -91,8 +97,8 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
       {overviewBlocks.length > 0 ? (
         <Section surface="sand" spacing="compact">
           <Container size="default">
-            <Heading as="h2">Sector Context</Heading>
-            <div className="mt-4 space-y-4">
+            <Heading as="h2" className="text-ink">Sector Context</Heading>
+            <div className="mt-4 space-y-4 rounded-xl border border-border bg-surface p-6 shadow-2xs sm:p-8">
               {overviewBlocks.map((block, index) => (
                 <Text key={index} className="leading-relaxed text-navy-muted">
                   {block.type === "paragraph"
@@ -174,25 +180,25 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
       {industry.relatedServices.length > 0 ? (
         <Section surface="ivory" spacing="default" aria-labelledby="ind-related-services">
           <Container size="wide">
-            <Text variant="eyebrow" className="text-teal-deep">
+            <Text variant="eyebrow" className="text-navy">
               Applicable Services
             </Text>
-            <Heading as="h2" id="ind-related-services" className="mt-2">
+            <Heading as="h2" id="ind-related-services" className="mt-2 text-ink">
               Relevant NAVOSYS Practices
             </Heading>
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
               {industry.relatedServices.map((svc) => (
-                <Card key={svc.slug} surface="sand" interactive className="flex flex-col justify-between">
+                <Card key={svc.slug} surface="white" interactive className="flex flex-col justify-between">
                   <div>
-                    <Heading as="h3">{svc.title}</Heading>
+                    <Heading as="h3" className="text-ink">{svc.title}</Heading>
                     <Text variant="muted" className="mt-2 text-sm">
                       {svc.summary}
                     </Text>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-border">
+                  <div className="mt-4 border-t border-border pt-3">
                     <Link
                       href={svc.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       View service
                     </Link>
@@ -207,30 +213,30 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
       {industry.relatedCaseStudies.length > 0 ? (
         <Section surface="sand" spacing="default" aria-labelledby="ind-related-cs">
           <Container size="wide">
-            <Text variant="eyebrow" className="text-teal-deep">
+            <Text variant="eyebrow" className="text-navy">
               Reference Architectures
             </Text>
-            <Heading as="h2" id="ind-related-cs" className="mt-2">
+            <Heading as="h2" id="ind-related-cs" className="mt-2 text-ink">
               Related Case Studies
             </Heading>
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
               {industry.relatedCaseStudies.map((cs) => (
-                <Card key={cs.slug} surface="ivory" interactive className="flex flex-col justify-between">
+                <Card key={cs.slug} surface="white" interactive className="flex flex-col justify-between">
                   <div>
                     <Badge variant="gold">
                       {cs.isConceptual ? "Conceptual Example" : cs.categoryLabel}
                     </Badge>
-                    <Heading as="h3" className="mt-3">
+                    <Heading as="h3" className="mt-3 text-ink">
                       {cs.title}
                     </Heading>
                     <Text variant="muted" className="mt-2 text-sm">
                       {cs.summary}
                     </Text>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-border">
+                  <div className="mt-4 border-t border-border pt-3">
                     <Link
                       href={cs.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Read blueprint
                     </Link>

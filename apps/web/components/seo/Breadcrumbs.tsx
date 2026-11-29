@@ -6,7 +6,7 @@ export interface BreadcrumbsProps {
 }
 
 /**
- * Accessible breadcrumb navigation trail.
+ * Understated Mist Blue breadcrumb navigation trail.
  */
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   if (items.length <= 1) {
@@ -15,14 +15,14 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
 
   return (
     <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-navy-muted">
+      <ol className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-xs text-navy-muted sm:text-sm">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
 
           return (
             <li key={`${item.href}-${index}`} className="flex items-center gap-2">
               {index > 0 ? (
-                <span aria-hidden="true" className="text-border-strong">
+                <span aria-hidden="true" className="text-mist">
                   /
                 </span>
               ) : null}
@@ -33,7 +33,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
               ) : (
                 <Link
                   href={item.href}
-                  className="hover:text-navy hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                  className="transition-colors hover:text-navy hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                 >
                   {item.label}
                 </Link>

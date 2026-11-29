@@ -1,49 +1,65 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
-  /* Core Approved NAVOSYS Palette */
-  --navosys-ivory: #faf8f5;
-  --navosys-sand: #e9e4dc;
-  --navosys-navy: #23364d;
-  --navosys-navy-deep: #101b27;
-  --navosys-navy-muted: #3e4e62;
-  --navosys-teal: #6f9690;
-  --navosys-teal-deep: #3d645e;
-  --navosys-teal-hover: #355853;
-  --navosys-gold: #c89f79;
+  /* NAVOSYS Mist Blue Visual Theme System */
+  --navosys-bg-primary: #f5f8fb;
+  --navosys-bg-secondary: #e2ebf3;
+  --navosys-brand-primary: #253b53;
+  --navosys-accent-secondary: #7d9bb7;
+  --navosys-accent-soft: #b8c8d6;
+  --navosys-text-primary: #263444;
+  --navosys-text-secondary: #657483;
+  --navosys-text-on-mist: #4a5c70;
+  --navosys-border: #dfe7ee;
+  --navosys-border-strong: #657483;
+  --navosys-white: #ffffff;
+  --navosys-hover-accent: #304d69;
+  --navosys-navy-deep: #18283a;
+  --navosys-surface-dark-border: #38506b;
 
-  /* Surfaces, Borders & Semantic Tokens */
-  --navosys-border: #d9d2c7;
-  --navosys-border-strong: #66707c;
-  --navosys-surface-dark-border: #3a4f68;
+  /* Semantic Status Tokens */
   --navosys-error: #8f2d2d;
   --navosys-error-surface: #fdf4f3;
-  --navosys-success: #2b5b54;
-  --navosys-success-surface: #f2f7f6;
+  --navosys-success: #245c52;
+  --navosys-success-surface: #f2f8f6;
   --navosys-warning: #7a4e1d;
-  --navosys-warning-surface: #fbf6ef;
+  --navosys-warning-surface: #fbf7f0;
 
-  /* Typography & Motion */
-  --navosys-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Typography, Elevation & Motion */
+  --navosys-font-display: "Manrope", "Inter", "DM Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --navosys-font-sans: "Inter", "Manrope", "DM Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --navosys-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
   --navosys-radius-sm: 0.375rem;
   --navosys-radius-md: 0.5rem;
   --navosys-radius-lg: 0.75rem;
+  --navosys-radius-xl: 1rem;
+  --navosys-shadow-card: 0 1px 2px rgba(37, 59, 83, 0.04),
+    0 8px 24px -14px rgba(37, 59, 83, 0.1);
+  --navosys-shadow-card-hover: 0 2px 6px rgba(37, 59, 83, 0.06),
+    0 14px 30px -14px rgba(37, 59, 83, 0.14);
+  --navosys-shadow-elevated: 0 18px 42px -18px rgba(37, 59, 83, 0.16);
   --navosys-transition: 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-canvas: var(--navosys-ivory);
-  --color-sand: var(--navosys-sand);
-  --color-navy: var(--navosys-navy);
+  --color-canvas: var(--navosys-bg-primary);
+  --color-sand: var(--navosys-bg-secondary);
+  --color-surface: var(--navosys-white);
+  --color-navy: var(--navosys-brand-primary);
   --color-navy-deep: var(--navosys-navy-deep);
-  --color-navy-muted: var(--navosys-navy-muted);
-  --color-teal: var(--navosys-teal);
-  --color-teal-deep: var(--navosys-teal-deep);
-  --color-teal-hover: var(--navosys-teal-hover);
-  --color-gold: var(--navosys-gold);
+  --color-ink: var(--navosys-text-primary);
+  --color-navy-muted: var(--navosys-text-secondary);
+  --color-slate-muted: var(--navosys-text-on-mist);
+  --color-teal: var(--navosys-accent-secondary);
+  --color-teal-deep: var(--navosys-brand-primary);
+  --color-teal-hover: var(--navosys-hover-accent);
+  --color-gold: var(--navosys-accent-soft);
+  --color-hover-accent: var(--navosys-hover-accent);
+  --color-mist: var(--navosys-accent-soft);
   --color-border: var(--navosys-border);
   --color-border-strong: var(--navosys-border-strong);
   --color-error: var(--navosys-error);
@@ -52,6 +68,7 @@
   --color-success-surface: var(--navosys-success-surface);
   --color-warning: var(--navosys-warning);
   --color-warning-surface: var(--navosys-warning-surface);
+  --font-display: var(--navosys-font-display);
   --font-sans: var(--navosys-font-sans);
   --font-mono: var(--navosys-font-mono);
 }
@@ -60,32 +77,78 @@
   html {
     color-scheme: light;
     scroll-behavior: smooth;
-    background-color: var(--navosys-ivory);
-    color: var(--navosys-navy);
+    background-color: var(--navosys-bg-primary);
+    color: var(--navosys-text-primary);
   }
 
   body {
     font-family: var(--navosys-font-sans);
-    background-color: var(--navosys-ivory);
-    color: var(--navosys-navy);
-    line-height: 1.6;
+    background-color: var(--navosys-bg-primary);
+    color: var(--navosys-text-primary);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--navosys-font-display);
+  }
+
   ::selection {
-    background-color: var(--navosys-sand);
-    color: var(--navosys-navy-deep);
+    background-color: var(--navosys-bg-secondary);
+    color: var(--navosys-brand-primary);
   }
 
   :focus-visible {
-    outline: 2px solid var(--navosys-navy);
+    outline: 2px solid var(--navosys-brand-primary);
     outline-offset: 2px;
   }
+}
+
+.mist-hero-grid {
+  background-image: linear-gradient(
+      to right,
+      rgba(125, 155, 183, 0.14) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(125, 155, 183, 0.14) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.mist-card-elevation {
+  box-shadow: var(--navosys-shadow-card);
+}
+
+.mist-card-elevation:hover {
+  box-shadow: var(--navosys-shadow-card-hover);
+}
+
+@keyframes mistFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mist-animate-in {
+  animation: mistFadeUp 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .mist-animate-in {
+    animation: none;
   }
 
   *,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, Container, Heading, Section, Text } from "@/components/ui";
+import { ArrowRightIcon, Badge, Card, Container, Heading, Section, Text } from "@/components/ui";
 import { CmsMediaImage } from "@/components/sections/section-utils";
 import type { CmsIndustrySummary } from "@/types/cms";
 
@@ -15,19 +15,19 @@ export function IndustriesCatalog({ industries }: IndustriesCatalogProps) {
       aria-labelledby="industries-catalog-heading"
     >
       <Container size="wide">
-        <Text variant="eyebrow" className="text-teal-deep">
+        <Text variant="eyebrow" className="text-navy">
           Industries We Architect For
         </Text>
-        <Heading as="h2" id="industries-catalog-heading" className="mt-2">
+        <Heading as="h2" id="industries-catalog-heading" className="mt-2 text-ink">
           Sector Capability Blueprints
         </Heading>
-        <Text variant="muted" className="mt-3 max-w-2xl">
+        <Text className="mt-3 max-w-2xl text-slate-muted">
           Review technical challenges, architecture patterns, and security
           considerations tailored by operating sector.
         </Text>
 
         {industries.length === 0 ? (
-          <Card surface="ivory" className="mt-8">
+          <Card surface="white" className="mt-8">
             <Text variant="muted">
               No published industries available right now. Check Strapi Admin or
               re-run verification after CMS seeding.
@@ -38,18 +38,18 @@ export function IndustriesCatalog({ industries }: IndustriesCatalogProps) {
             {industries.map((industry) => (
               <Card
                 key={industry.slug}
-                surface="ivory"
+                surface="white"
                 interactive
-                className="flex flex-col justify-between"
+                className="group flex flex-col justify-between"
               >
                 <div>
                   {industry.featuredImage?.url ? (
-                    <div className="mb-5 overflow-hidden rounded-md">
+                    <div className="mb-5 overflow-hidden rounded-lg border border-border/70 bg-canvas">
                       <CmsMediaImage
                         media={industry.featuredImage}
                         altOverride={industry.featuredImageAlt}
                         fallbackAlt={industry.title}
-                        className="aspect-16/10 w-full object-cover"
+                        className="aspect-16/10 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                     </div>
                   ) : null}
@@ -57,14 +57,14 @@ export function IndustriesCatalog({ industries }: IndustriesCatalogProps) {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="neutral">Capability Blueprint</Badge>
                     {industry.isFeatured ? (
-                      <Badge variant="gold">Highlighted</Badge>
+                      <Badge variant="teal">Highlighted</Badge>
                     ) : null}
                   </div>
 
-                  <Heading as="h3" className="mt-3">
+                  <Heading as="h3" className="mt-3.5 text-ink">
                     {industry.title}
                   </Heading>
-                  <Text variant="muted" className="mt-2.5 text-sm">
+                  <Text variant="muted" className="mt-2 text-sm">
                     {industry.summary}
                   </Text>
                 </div>
@@ -72,13 +72,14 @@ export function IndustriesCatalog({ industries }: IndustriesCatalogProps) {
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                   <Link
                     href={industry.fullPath}
-                    className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-hover-accent"
                   >
-                    Explore sector
+                    <span>Explore sector</span>
+                    <ArrowRightIcon className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </Link>
                   <Link
                     href={`/contact/get-quote?industry=${encodeURIComponent(industry.slug)}`}
-                    className="text-xs font-medium text-navy-muted hover:text-navy hover:underline underline-offset-4"
+                    className="text-xs font-medium text-navy-muted underline underline-offset-4 transition-colors hover:text-navy"
                   >
                     Discuss scope
                   </Link>

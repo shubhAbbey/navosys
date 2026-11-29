@@ -1,4 +1,4 @@
-import { Container, Heading, Section, Text } from "@/components/ui";
+import { CheckIcon, Container, Heading, Section, Text } from "@/components/ui";
 import type {
   HeroSectionData,
   ImageTextSectionData,
@@ -10,9 +10,83 @@ import {
   SectionCtaPair,
 } from "./section-utils";
 
+function HeroVisualPlaceholder() {
+  return (
+    <div
+      aria-hidden="true"
+      className="rounded-2xl border border-border bg-surface p-5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-6"
+    >
+      <div className="flex items-center justify-between border-b border-border pb-3 text-xs text-navy-muted">
+        <span className="font-medium text-navy">Systems Architecture</span>
+        <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-medium text-navy">
+          Cloud · AI · Data
+        </span>
+      </div>
+      <svg
+        viewBox="0 0 420 260"
+        className="mt-4 h-auto w-full"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <rect
+          x="16"
+          y="20"
+          width="388"
+          height="220"
+          rx="12"
+          fill="#F5F8FB"
+          stroke="#DFE7EE"
+        />
+        <rect
+          x="42"
+          y="46"
+          width="156"
+          height="68"
+          rx="8"
+          fill="#FFFFFF"
+          stroke="#B8C8D6"
+        />
+        <rect
+          x="222"
+          y="46"
+          width="156"
+          height="68"
+          rx="8"
+          fill="#FFFFFF"
+          stroke="#B8C8D6"
+        />
+        <rect
+          x="42"
+          y="146"
+          width="336"
+          height="66"
+          rx="8"
+          fill="#FFFFFF"
+          stroke="#7D9BB7"
+        />
+        <path
+          d="M120 114v32M300 114v32M198 80h24"
+          stroke="#7D9BB7"
+          strokeWidth="1.5"
+        />
+        <circle cx="64" cy="70" r="6" fill="#253B53" />
+        <rect x="80" y="65" width="90" height="8" rx="4" fill="#E2EBF3" />
+        <rect x="64" y="86" width="110" height="6" rx="3" fill="#DFE7EE" />
+        <circle cx="244" cy="70" r="6" fill="#7D9BB7" />
+        <rect x="260" y="65" width="90" height="8" rx="4" fill="#E2EBF3" />
+        <rect x="244" y="86" width="110" height="6" rx="3" fill="#DFE7EE" />
+        <circle cx="66" cy="179" r="7" fill="#253B53" />
+        <rect x="86" y="172" width="160" height="8" rx="4" fill="#E2EBF3" />
+        <rect x="86" y="188" width="240" height="6" rx="3" fill="#DFE7EE" />
+      </svg>
+    </div>
+  );
+}
+
 export function HeroSection({ section }: { section: HeroSectionData }) {
   const surface = section.surface ?? "ivory";
   const isDark = surface === "navy";
+  const isMist = surface === "sand";
   const isCentered = section.alignment === "center";
 
   return (
@@ -20,32 +94,62 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
       id={getSectionAnchorId(section)}
       surface={surface}
       spacing={section.spacing ?? "spacious"}
+      className="relative overflow-hidden"
     >
-      <Container size="default">
+      {!isDark ? (
+        <div
+          aria-hidden="true"
+          className="mist-hero-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_80%)]"
+        />
+      ) : null}
+
+      <Container size="default" className="relative mist-animate-in">
         <div
           className={
             isCentered ? "mx-auto max-w-3xl text-center" : "max-w-3xl"
           }
         >
           {section.eyebrow ? (
-            <Text
-              variant="eyebrow"
-              className={isDark ? "text-gold" : "text-teal-deep"}
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 ${
+                isDark
+                  ? "border-white/20 bg-white/10 text-mist"
+                  : "border-border bg-surface text-navy shadow-2xs"
+              }`}
             >
-              {section.eyebrow}
-            </Text>
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isDark ? "bg-mist" : "bg-teal"
+                }`}
+              />
+              <Text
+                variant="eyebrow"
+                className={isDark ? "text-mist" : "text-navy"}
+              >
+                {section.eyebrow}
+              </Text>
+            </div>
           ) : null}
           <Heading
             as="h1"
             scale="display"
-            className={section.eyebrow ? "mt-3" : ""}
+            className={`${section.eyebrow ? "mt-5" : ""} ${
+              isDark ? "text-white" : "text-ink"
+            }`}
           >
             {section.heading}
           </Heading>
           {section.subheading ? (
             <Text
               variant="lead"
-              className={`mt-4 ${isDark ? "text-sand/90" : "text-navy-muted"}`}
+              className={`mt-4 ${
+                isDark
+                  ? "text-sand/90"
+                  : isMist
+                    ? "text-slate-muted"
+                    : "text-navy-muted"
+              }`}
             >
               {section.subheading}
             </Text>
@@ -59,11 +163,12 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
         </div>
 
         {section.media?.url ? (
-          <div className="mt-10 overflow-hidden rounded-lg">
+          <div className="mt-12 rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
             <CmsMediaImage
               media={section.media}
               altOverride={section.mediaAlt}
               fallbackAlt={section.heading}
+              className="h-auto w-full rounded-xl object-cover"
             />
           </div>
         ) : null}
@@ -79,6 +184,7 @@ export function SplitHeroSection({
 }) {
   const surface = section.surface ?? "ivory";
   const isDark = surface === "navy";
+  const isMist = surface === "sand";
   const mediaFirst = section.mediaPosition === "left";
   const highlightList = (section.highlights ?? "")
     .split(/\r?\n/)
@@ -89,47 +195,82 @@ export function SplitHeroSection({
     <Section
       id={getSectionAnchorId(section)}
       surface={surface}
-      spacing={section.spacing ?? "default"}
+      spacing={section.spacing ?? "spacious"}
+      className="relative overflow-hidden border-b border-border/70"
     >
-      <Container size="wide">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+      {!isDark ? (
+        <div
+          aria-hidden="true"
+          className="mist-hero-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_30%,transparent_78%)]"
+        />
+      ) : null}
+
+      <Container size="wide" className="relative mist-animate-in">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div
             className={`lg:col-span-7 ${mediaFirst ? "lg:order-2" : "lg:order-1"}`}
           >
             {section.eyebrow ? (
-              <Text
-                variant="eyebrow"
-                className={isDark ? "text-gold" : "text-teal-deep"}
+              <div
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 ${
+                  isDark
+                    ? "border-white/20 bg-white/10 text-mist"
+                    : "border-border bg-surface text-navy shadow-2xs"
+                }`}
               >
-                {section.eyebrow}
-              </Text>
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isDark ? "bg-mist" : "bg-teal"
+                  }`}
+                />
+                <Text
+                  variant="eyebrow"
+                  className={isDark ? "text-mist" : "text-navy"}
+                >
+                  {section.eyebrow}
+                </Text>
+              </div>
             ) : null}
             <Heading
               as="h1"
               scale="display"
-              className={section.eyebrow ? "mt-3" : ""}
+              className={`${section.eyebrow ? "mt-5" : ""} ${
+                isDark ? "text-white" : "text-ink"
+              }`}
             >
               {section.heading}
             </Heading>
             {section.subheading ? (
               <Text
                 variant="lead"
-                className={`mt-4 ${isDark ? "text-sand/90" : "text-navy-muted"}`}
+                className={`mt-4 max-w-2xl ${
+                  isDark
+                    ? "text-sand/90"
+                    : isMist
+                      ? "text-slate-muted"
+                      : "text-navy-muted"
+                }`}
               >
                 {section.subheading}
               </Text>
             ) : null}
             {highlightList.length > 0 ? (
-              <ul className="mt-5 space-y-2 text-sm">
+              <ul className="mt-6 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
                 {highlightList.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <span
-                      aria-hidden="true"
-                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                        isDark ? "bg-gold" : "bg-teal-deep"
+                      className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                        isDark
+                          ? "border-white/20 bg-white/10 text-mist"
+                          : "border-border bg-surface text-teal"
                       }`}
-                    />
-                    <span>{item}</span>
+                    >
+                      <CheckIcon className="h-3.5 w-3.5" />
+                    </span>
+                    <span className={isDark ? "text-sand" : "text-ink"}>
+                      {item}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -141,17 +282,22 @@ export function SplitHeroSection({
             />
           </div>
 
-          {section.media?.url ? (
-            <div
-              className={`lg:col-span-5 ${mediaFirst ? "lg:order-1" : "lg:order-2"}`}
-            >
-              <CmsMediaImage
-                media={section.media}
-                altOverride={section.mediaAlt}
-                fallbackAlt={section.heading}
-              />
-            </div>
-          ) : null}
+          <div
+            className={`lg:col-span-5 ${mediaFirst ? "lg:order-1" : "lg:order-2"}`}
+          >
+            {section.media?.url ? (
+              <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
+                <CmsMediaImage
+                  media={section.media}
+                  altOverride={section.mediaAlt}
+                  fallbackAlt={section.heading}
+                  className="h-auto w-full rounded-xl object-cover"
+                />
+              </div>
+            ) : (
+              <HeroVisualPlaceholder />
+            )}
+          </div>
         </div>
       </Container>
     </Section>
@@ -165,6 +311,7 @@ export function ImageTextSection({
 }) {
   const surface = section.surface ?? "sand";
   const isDark = surface === "navy";
+  const isMist = surface === "sand";
   const mediaFirst = section.mediaPosition === "left";
 
   return (
@@ -174,24 +321,41 @@ export function ImageTextSection({
       spacing={section.spacing ?? "default"}
     >
       <Container size="wide">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div
             className={`lg:col-span-6 ${mediaFirst ? "lg:order-2" : "lg:order-1"}`}
           >
             {section.eyebrow ? (
-              <Text
-                variant="eyebrow"
-                className={isDark ? "text-gold" : "text-teal-deep"}
-              >
-                {section.eyebrow}
-              </Text>
+              <div className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isDark ? "bg-mist" : "bg-teal"
+                  }`}
+                />
+                <Text
+                  variant="eyebrow"
+                  className={isDark ? "text-mist" : "text-navy"}
+                >
+                  {section.eyebrow}
+                </Text>
+              </div>
             ) : null}
-            <Heading as="h2" className={section.eyebrow ? "mt-2" : ""}>
+            <Heading
+              as="h2"
+              className={`${section.eyebrow ? "mt-2.5" : ""} ${
+                isDark ? "text-white" : "text-ink"
+              }`}
+            >
               {section.heading}
             </Heading>
             <Text
-              className={`mt-4 whitespace-pre-line ${
-                isDark ? "text-sand/90" : "text-navy-muted"
+              className={`mt-4 max-w-xl whitespace-pre-line ${
+                isDark
+                  ? "text-sand/90"
+                  : isMist
+                    ? "text-slate-muted"
+                    : "text-navy-muted"
               }`}
             >
               {section.body}
@@ -203,11 +367,14 @@ export function ImageTextSection({
             <div
               className={`lg:col-span-6 ${mediaFirst ? "lg:order-1" : "lg:order-2"}`}
             >
-              <CmsMediaImage
-                media={section.media}
-                altOverride={section.mediaAlt}
-                fallbackAlt={section.heading}
-              />
+              <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_14px_34px_-18px_rgba(37,59,83,0.14)] sm:p-3">
+                <CmsMediaImage
+                  media={section.media}
+                  altOverride={section.mediaAlt}
+                  fallbackAlt={section.heading}
+                  className="h-auto w-full rounded-xl object-cover"
+                />
+              </div>
             </div>
           ) : null}
         </div>

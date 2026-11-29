@@ -27,27 +27,51 @@ export function SectionHeader({
   }
 
   const isDark = surface === "navy";
+  const isMist = surface === "sand";
   const alignClass = centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl";
 
   return (
     <div className={alignClass}>
       {eyebrow ? (
-        <Text
-          variant="eyebrow"
-          className={isDark ? "text-gold" : "text-teal-deep"}
+        <div
+          className={`inline-flex items-center gap-2 ${
+            centered ? "justify-center" : ""
+          }`}
         >
-          {eyebrow}
-        </Text>
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${
+              isDark ? "bg-mist" : "bg-teal"
+            }`}
+          />
+          <Text
+            variant="eyebrow"
+            className={isDark ? "text-mist" : "text-navy"}
+          >
+            {eyebrow}
+          </Text>
+        </div>
       ) : null}
       {heading ? (
-        <Heading as="h2" className={eyebrow ? "mt-2" : ""}>
+        <Heading
+          as="h2"
+          className={`${eyebrow ? "mt-2.5" : ""} ${
+            isDark ? "text-white" : "text-ink"
+          }`}
+        >
           {heading}
         </Heading>
       ) : null}
       {intro ? (
         <Text
           variant="lead"
-          className={`mt-3 ${isDark ? "text-sand/90" : "text-navy-muted"}`}
+          className={`mt-3 ${
+            isDark
+              ? "text-sand/90"
+              : isMist
+                ? "text-slate-muted"
+                : "text-navy-muted"
+          }`}
         >
           {intro}
         </Text>
@@ -66,16 +90,22 @@ function renderSingleCta(
   }
 
   const isDark = surface === "navy";
-  const darkOverride =
-    isDark && (cta.variant === "outline" || cta.variant === "ghost")
-      ? "border-sand/70 text-canvas hover:bg-navy-deep hover:border-canvas"
-      : "";
+  const resolvedVariant =
+    isDark && cta.variant === "primary"
+      ? "secondary"
+      : cta.variant || "primary";
+
+  const darkOverride = isDark
+    ? resolvedVariant === "outline" || resolvedVariant === "ghost"
+      ? "border-white/30 bg-white/5 text-white hover:border-white hover:bg-white/15"
+      : "border-transparent bg-white text-navy hover:bg-sand"
+    : "";
 
   return (
     <ButtonLink
       key={key}
       href={cta.url}
-      variant={cta.variant || "primary"}
+      variant={resolvedVariant}
       className={darkOverride}
     >
       {cta.label}
@@ -103,7 +133,9 @@ export function SectionCtaPair({
 
   return (
     <div
-      className={`mt-6 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`.trim()}
+      className={`mt-7 flex flex-wrap items-center gap-3.5 ${
+        centered ? "justify-center" : ""
+      }`.trim()}
     >
       {first}
       {second}
@@ -115,7 +147,7 @@ export function CmsMediaImage({
   media,
   altOverride,
   fallbackAlt,
-  className = "h-auto w-full rounded-lg border border-border object-cover",
+  className = "h-auto w-full rounded-xl border border-border object-cover",
 }: {
   media: CmsMedia | null | undefined;
   altOverride?: string | null;

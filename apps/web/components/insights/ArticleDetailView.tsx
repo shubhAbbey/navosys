@@ -35,8 +35,12 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
 
   return (
     <>
-      <Section surface="ivory" spacing="spacious">
-        <Container size="wide">
+      <Section surface="ivory" spacing="spacious" className="relative overflow-hidden border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="mist-hero-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_30%,transparent_78%)]"
+        />
+        <Container size="wide" className="relative">
           <Breadcrumbs items={breadcrumbs} />
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -57,7 +61,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                 ))}
               </div>
 
-              <Heading as="h1" scale="display" className="mt-4">
+              <Heading as="h1" scale="display" className="mt-4 text-ink">
                 {article.title}
               </Heading>
               <Text variant="lead" className="mt-4 text-navy-muted">
@@ -82,7 +86,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                 <span>{article.readingTimeMinutes} min read</span>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3.5">
                 {primaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={primaryCta.url}
@@ -94,7 +98,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                 {secondaryCta.isVisible !== false ? (
                   <ButtonLink
                     href={secondaryCta.url}
-                    variant={secondaryCta.variant || "outline"}
+                    variant={secondaryCta.variant || "secondary"}
                   >
                     {secondaryCta.label}
                   </ButtonLink>
@@ -104,12 +108,14 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
 
             {article.featuredImage?.url ? (
               <div className="lg:col-span-5">
-                <CmsMediaImage
-                  media={article.featuredImage}
-                  altOverride={article.featuredImageAlt}
-                  fallbackAlt={article.title}
-                  className="aspect-4/3 w-full rounded-xl object-cover shadow-soft"
-                />
+                <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
+                  <CmsMediaImage
+                    media={article.featuredImage}
+                    altOverride={article.featuredImageAlt}
+                    fallbackAlt={article.title}
+                    className="aspect-4/3 w-full rounded-xl object-cover"
+                  />
+                </div>
               </div>
             ) : null}
           </div>
@@ -118,7 +124,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
 
       <Section surface="sand" spacing="default" aria-label="Article body">
         <Container size="default">
-          <article className="space-y-5">
+          <article className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-2xs sm:p-10">
             {blocks.map((block, index) => {
               if (block.type === "heading") {
                 return (
@@ -163,24 +169,24 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
         article.relatedServices.length > 0) && (
         <Section surface="ivory" spacing="default" aria-labelledby="article-related-heading">
           <Container size="wide">
-            <Text variant="eyebrow" className="text-teal-deep">
+            <Text variant="eyebrow" className="text-navy">
               Continue Exploring
             </Text>
-            <Heading as="h2" id="article-related-heading" className="mt-2">
+            <Heading as="h2" id="article-related-heading" className="mt-2 text-ink">
               Related Articles & Services
             </Heading>
 
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
               {article.relatedArticles.map((rel) => (
                 <Card
                   key={`art-${rel.slug}`}
-                  surface="sand"
+                  surface="white"
                   interactive
                   className="flex flex-col justify-between"
                 >
                   <div>
                     <Badge variant="gold">Article</Badge>
-                    <Heading as="h3" className="mt-2">
+                    <Heading as="h3" className="mt-3 text-ink">
                       {rel.title}
                     </Heading>
                     <Text variant="muted" className="mt-2 text-sm">
@@ -190,7 +196,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                   <div className="mt-4 border-t border-border pt-3">
                     <Link
                       href={rel.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Read article
                     </Link>
@@ -200,13 +206,13 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
               {article.relatedServices.map((svc) => (
                 <Card
                   key={`svc-${svc.slug}`}
-                  surface="sand"
+                  surface="white"
                   interactive
                   className="flex flex-col justify-between"
                 >
                   <div>
                     <Badge variant="neutral">Service</Badge>
-                    <Heading as="h3" className="mt-2">
+                    <Heading as="h3" className="mt-3 text-ink">
                       {svc.title}
                     </Heading>
                     <Text variant="muted" className="mt-2 text-sm">
@@ -216,7 +222,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                   <div className="mt-4 border-t border-border pt-3">
                     <Link
                       href={svc.fullPath}
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Explore service
                     </Link>

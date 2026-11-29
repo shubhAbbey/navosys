@@ -2,7 +2,18 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Alert, Button, Card, Container, Heading, Section, Text } from "@/components/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  Container,
+  Heading,
+  MailIcon,
+  MapPinIcon,
+  Section,
+  ShieldIcon,
+  Text,
+} from "@/components/ui";
 import {
   Checkbox,
   FormField,
@@ -305,13 +316,13 @@ export function LeadCaptureForm({
       <Container size="wide">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <Card surface="ivory">
+            <Card surface="white">
               {definition.eyebrow ? (
-                <Text variant="eyebrow" className="text-teal-deep">
+                <Text variant="eyebrow" className="text-navy">
                   {definition.eyebrow}
                 </Text>
               ) : null}
-              <Heading as="h2" id="lead-form-heading" className="mt-2">
+              <Heading as="h2" id="lead-form-heading" className="mt-2 text-ink">
                 {definition.heading}
               </Heading>
               {definition.intro ? (
@@ -328,16 +339,16 @@ export function LeadCaptureForm({
                       Reference ID: {confirmation.leadCode}
                     </p>
                   </Alert>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-4">
                     <Link
                       href="/services"
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Explore Services
                     </Link>
                     <Link
                       href="/insights"
-                      className="text-sm font-semibold text-teal-deep underline underline-offset-4 hover:text-navy"
+                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
                     >
                       Read Insights
                     </Link>
@@ -433,43 +444,52 @@ export function LeadCaptureForm({
             </Card>
           </div>
 
-          <aside className="space-y-5 lg:col-span-4">
-            <Card surface="ivory">
-              <Text variant="eyebrow" className="text-teal-deep">
+          <aside className="space-y-6 lg:col-span-4">
+            <Card surface="white">
+              <Text variant="eyebrow" className="text-navy">
                 Direct Channels
               </Text>
-              <Heading as="h3" className="mt-2">
+              <Heading as="h3" className="mt-2 text-ink">
                 Reach NAVOSYS Directly
               </Heading>
-              <div className="mt-4 space-y-3 text-sm text-navy-muted">
+              <div className="mt-4 space-y-3.5 text-sm text-navy-muted">
                 {global?.contactEmail ? (
-                  <p>
-                    <strong className="block text-navy">Email</strong>
-                    <a
-                      href={`mailto:${global.contactEmail}`}
-                      className="text-teal-deep underline underline-offset-4 hover:text-navy"
-                    >
-                      {global.contactEmail}
-                    </a>
+                  <p className="flex items-start gap-2.5">
+                    <MailIcon className="mt-0.5 h-4 w-4 text-teal" />
+                    <span>
+                      <strong className="block text-ink">Email</strong>
+                      <a
+                        href={`mailto:${global.contactEmail}`}
+                        className="text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
+                      >
+                        {global.contactEmail}
+                      </a>
+                    </span>
                   </p>
                 ) : null}
                 {global?.contactLocation ? (
-                  <p>
-                    <strong className="block text-navy">Region</strong>
-                    <span>{global.contactLocation}</span>
+                  <p className="flex items-start gap-2.5">
+                    <MapPinIcon className="mt-0.5 h-4 w-4 text-teal" />
+                    <span>
+                      <strong className="block text-ink">Region</strong>
+                      <span>{global.contactLocation}</span>
+                    </span>
                   </p>
                 ) : null}
               </div>
             </Card>
 
-            <Card surface="navy">
-              <Text variant="eyebrow" className="text-gold">
-                Privacy & Confidentiality
-              </Text>
-              <Heading as="h3" className="mt-2 text-canvas">
+            <Card surface="white" className="border-t-2 border-t-teal">
+              <div className="flex items-center gap-2.5">
+                <ShieldIcon className="h-5 w-5 text-navy" />
+                <Text variant="eyebrow" className="text-navy">
+                  Privacy & Confidentiality
+                </Text>
+              </div>
+              <Heading as="h3" className="mt-2.5 text-ink">
                 Restricted Lead Handling
               </Heading>
-              <Text className="mt-2.5 text-sm leading-relaxed text-sand/90">
+              <Text className="mt-2 text-sm leading-relaxed text-navy-muted">
                 Submissions are validated server-side, stored in restricted CMS records, and never
                 exposed via public APIs or third-party marketing trackers.
               </Text>

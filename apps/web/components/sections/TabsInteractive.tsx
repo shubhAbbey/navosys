@@ -1,14 +1,23 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
+import {
+  ArrowRightIcon,
+  ButtonLink,
+  Card,
+  CheckIcon,
+  Container,
+  Heading,
+  Section,
+  Text,
+} from "@/components/ui";
 import { isSafeLinkUrl } from "@/lib/content/safe-rich-text";
 import type { TabsSectionData } from "@/types/cms";
 import { getSectionAnchorId, SectionHeader } from "./section-utils";
 
 export function TabsSection({ section }: { section: TabsSectionData }) {
   const surface = section.surface ?? "sand";
-  const cardSurface = surface === "sand" ? "ivory" : surface === "ivory" ? "sand" : "navy";
+  const cardSurface = surface === "navy" ? "navy" : "white";
   const baseId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tabs = [...(section.tabs ?? [])].sort(
@@ -52,7 +61,7 @@ export function TabsSection({ section }: { section: TabsSectionData }) {
       surface={surface}
       spacing={section.spacing ?? "default"}
     >
-      <Container size="default">
+      <Container size="wide">
         <SectionHeader
           eyebrow={section.eyebrow}
           heading={section.heading}
@@ -60,37 +69,39 @@ export function TabsSection({ section }: { section: TabsSectionData }) {
           surface={surface}
         />
 
-        <div
-          role="tablist"
-          aria-label={section.heading}
-          className="mt-8 flex flex-wrap gap-2 border-b border-border pb-3"
-        >
-          {tabs.map((tab, idx) => {
-            const isSelected = idx === safeIndex;
-            return (
-              <button
-                key={`${tab.label}-${idx}`}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                id={`${baseId}-tab-${idx}`}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`${baseId}-panel-${idx}`}
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => setActiveIndex(idx)}
-                onKeyDown={(e) => handleKeyDown(e, idx)}
-                className={`min-h-11 rounded-md px-4 py-2 text-sm font-medium transition-colors duration-150 ${
-                  isSelected
-                    ? "bg-navy text-canvas"
-                    : "border border-border bg-canvas text-navy hover:bg-sand"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="mt-8">
+          <div
+            role="tablist"
+            aria-label={section.heading}
+            className="inline-flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5 shadow-2xs"
+          >
+            {tabs.map((tab, idx) => {
+              const isSelected = idx === safeIndex;
+              return (
+                <button
+                  key={`${tab.label}-${idx}`}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`${baseId}-tab-${idx}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`${baseId}-panel-${idx}`}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => setActiveIndex(idx)}
+                  onKeyDown={(e) => handleKeyDown(e, idx)}
+                  className={`min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 ${
+                    isSelected
+                      ? "bg-navy text-white shadow-2xs"
+                      : "text-navy-muted hover:bg-canvas hover:text-navy"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <Card
@@ -100,24 +111,40 @@ export function TabsSection({ section }: { section: TabsSectionData }) {
           surface={cardSurface}
           className="mt-6"
         >
-          <Heading as="h3">{currentTab.title}</Heading>
-          <Text className="mt-3 text-navy-muted">{currentTab.content}</Text>
-          {highlights.length > 0 ? (
-            <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-navy">
-              {highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          ) : null}
-          {currentTab.ctaLabel &&
-          currentTab.ctaUrl &&
-          isSafeLinkUrl(currentTab.ctaUrl) ? (
-            <div className="mt-6">
-              <ButtonLink href={currentTab.ctaUrl} variant="primary" size="sm">
-                {currentTab.ctaLabel}
-              </ButtonLink>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            <div className={highlights.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
+              <Heading as="h3" className="text-ink">
+                {currentTab.title}
+              </Heading>
+              <Text className="mt-3 text-navy-muted">{currentTab.content}</Text>
+              {currentTab.ctaLabel &&
+              currentTab.ctaUrl &&
+              isSafeLinkUrl(currentTab.ctaUrl) ? (
+                <div className="mt-6">
+                  <ButtonLink href={currentTab.ctaUrl} variant="primary" size="sm">
+                    <span>{currentTab.ctaLabel}</span>
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </ButtonLink>
+                </div>
+              ) : null}
             </div>
-          ) : null}
+
+            {highlights.length > 0 ? (
+              <div className="rounded-xl border border-border bg-canvas p-5 lg:col-span-5">
+                <Text variant="eyebrow" className="text-navy">
+                  Key Outcomes
+                </Text>
+                <ul className="mt-3 space-y-2.5 text-sm text-ink">
+                  {highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
         </Card>
       </Container>
     </Section>
