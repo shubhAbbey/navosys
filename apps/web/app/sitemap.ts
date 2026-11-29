@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { buildCanonicalUrl } from "@/lib/seo/metadata";
+import { getAllPublishedArticlesForStatic } from "@/lib/strapi/articles";
 import { getAllPublishedCaseStudies } from "@/lib/strapi/case-studies";
 import { getGlobalLayoutData } from "@/lib/strapi/global";
 import { getAllPublishedIndustries } from "@/lib/strapi/industries";
@@ -33,13 +34,15 @@ function mapCollectionEntries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [layout, pages, services, industries, caseStudies] = await Promise.all([
-    getGlobalLayoutData(),
-    getAllPublishedPages(),
-    getAllPublishedServices(),
-    getAllPublishedIndustries(),
-    getAllPublishedCaseStudies(),
-  ]);
+  const [layout, pages, services, industries, caseStudies, articles] =
+    await Promise.all([
+      getGlobalLayoutData(),
+      getAllPublishedPages(),
+      getAllPublishedServices(),
+      getAllPublishedIndustries(),
+      getAllPublishedCaseStudies(),
+      getAllPublishedArticlesForStatic(),
+    ]);
 
   const pageEntries: MetadataRoute.Sitemap = pages
     .filter((page) => page.isIndexable && !page.seo?.noIndex)
@@ -71,5 +74,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...dedupeAndCollect(services),
     ...dedupeAndCollect(industries),
     ...dedupeAndCollect(caseStudies),
+    ...dedupeAndCollect(articles),
   ];
 }

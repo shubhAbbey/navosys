@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { isLocalMediaUrl } from "@/lib/strapi/client";
+import { DEFAULT_MASTER_LOGO_DARK } from "@/lib/strapi/global";
 import type { CmsLink, SiteLayoutData } from "@/types/cms";
 
 export interface FooterProps {
@@ -37,7 +38,7 @@ function FooterNavLink({ link }: { link: CmsLink }) {
  */
 export function Footer({ layout }: FooterProps) {
   const { global, footerColumns } = layout;
-  const logo = global.logoDark;
+  const logo = global.logoDark ?? DEFAULT_MASTER_LOGO_DARK;
 
   return (
     <footer className="border-t border-[#3A4F68] bg-navy text-canvas [&_*]:focus-visible:outline-canvas">
@@ -50,20 +51,14 @@ export function Footer({ layout }: FooterProps) {
               aria-label={`${global.siteName} home`}
               className="inline-flex min-h-11 items-center rounded-md"
             >
-              {logo?.url ? (
-                <Image
-                  src={logo.url}
-                  alt={logo.alternativeText || `${global.siteName} logo`}
-                  width={logo.width ?? 180}
-                  height={logo.height ?? 40}
-                  unoptimized={isLocalMediaUrl(logo.url)}
-                  className="h-9 w-auto"
-                />
-              ) : (
-                <span className="text-lg font-bold tracking-[0.14em] text-canvas uppercase">
-                  {global.siteName}
-                </span>
-              )}
+              <Image
+                src={logo.url}
+                alt={logo.alternativeText || `${global.siteName} logo`}
+                width={logo.width ?? 2009}
+                height={logo.height ?? 344}
+                unoptimized={isLocalMediaUrl(logo.url)}
+                className="h-9 w-auto sm:h-10"
+              />
             </Link>
 
             {global.tagline ? (

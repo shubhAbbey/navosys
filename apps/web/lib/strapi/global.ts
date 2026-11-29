@@ -17,12 +17,28 @@ interface StrapiCollectionResponse<T> {
   data: T[];
 }
 
+export const DEFAULT_MASTER_LOGO_LIGHT: CmsMedia = {
+  url: "/brand/navosys-master-logo.svg",
+  alternativeText: "NAVOSYS — Build. Automate. Scale.",
+  width: 2009,
+  height: 344,
+  mime: "image/svg+xml",
+};
+
+export const DEFAULT_MASTER_LOGO_DARK: CmsMedia = {
+  url: "/brand/navosys-master-logo-dark.svg",
+  alternativeText: "NAVOSYS — Build. Automate. Scale.",
+  width: 2009,
+  height: 344,
+  mime: "image/svg+xml",
+};
+
 const FALLBACK_GLOBAL_SETTINGS: GlobalSettings = {
   siteName: "NAVOSYS",
   tagline: "Building What's Next.",
   siteUrl: null,
-  logoLight: null,
-  logoDark: null,
+  logoLight: DEFAULT_MASTER_LOGO_LIGHT,
+  logoDark: DEFAULT_MASTER_LOGO_DARK,
   favicon: null,
   announcement: null,
   primaryCta: {
@@ -130,8 +146,8 @@ export function normalizeGlobalSettings(
     siteName: raw.siteName || FALLBACK_GLOBAL_SETTINGS.siteName,
     tagline: raw.tagline ?? FALLBACK_GLOBAL_SETTINGS.tagline,
     siteUrl: raw.siteUrl ?? null,
-    logoLight: normalizeMedia(raw.logoLight),
-    logoDark: normalizeMedia(raw.logoDark),
+    logoLight: normalizeMedia(raw.logoLight) ?? DEFAULT_MASTER_LOGO_LIGHT,
+    logoDark: normalizeMedia(raw.logoDark) ?? DEFAULT_MASTER_LOGO_DARK,
     favicon: normalizeMedia(raw.favicon),
     announcement: raw.announcement ?? null,
     primaryCta: raw.primaryCta ?? FALLBACK_GLOBAL_SETTINGS.primaryCta,

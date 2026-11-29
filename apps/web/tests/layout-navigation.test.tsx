@@ -192,4 +192,30 @@ describe("P04 Header, Navigation, Announcement & Footer", () => {
       screen.getByRole("link", { name: "Privacy Policy" })
     ).toHaveAttribute("href", "/privacy");
   });
+
+  it("falls back to default master SVG logos in Header and Footer when CMS logos are null", () => {
+    const layoutWithoutCmsLogos: SiteLayoutData = {
+      ...MOCK_LAYOUT,
+      global: {
+        ...MOCK_LAYOUT.global,
+        logoLight: null,
+        logoDark: null,
+      },
+    };
+
+    const { unmount } = render(<Header layout={layoutWithoutCmsLogos} />);
+    const headerImg = screen.getByAltText("NAVOSYS — Build. Automate. Scale.");
+    expect(headerImg).toHaveAttribute(
+      "src",
+      "/brand/navosys-master-logo.svg"
+    );
+    unmount();
+
+    render(<Footer layout={layoutWithoutCmsLogos} />);
+    const footerImg = screen.getByAltText("NAVOSYS — Build. Automate. Scale.");
+    expect(footerImg).toHaveAttribute(
+      "src",
+      "/brand/navosys-master-logo-dark.svg"
+    );
+  });
 });

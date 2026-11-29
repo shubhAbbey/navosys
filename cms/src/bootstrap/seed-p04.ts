@@ -4,23 +4,31 @@ import { ensureSeedMediaAsset } from './media-helper';
 const BRAND_ASSETS = [
   {
     folderSegments: ['seed-assets', 'brand'],
-    fileName: 'navosys-logo-light.png',
-    alternativeText: 'NAVOSYS logo',
-    caption: 'NAVOSYS primary wordmark for light Warm Ivory surfaces',
+    fileName: 'navosys-master-logo.svg',
+    mimetype: 'image/svg+xml',
+    alternativeText: 'NAVOSYS — Build. Automate. Scale.',
+    caption: 'NAVOSYS primary master logo (Horizontal lockup for light surfaces)',
   },
   {
     folderSegments: ['seed-assets', 'brand'],
-    fileName: 'navosys-logo-dark.png',
-    alternativeText: 'NAVOSYS logo',
-    caption: 'NAVOSYS inverted wordmark for Deep Navy surfaces',
+    fileName: 'navosys-master-logo-dark.svg',
+    mimetype: 'image/svg+xml',
+    alternativeText: 'NAVOSYS — Build. Automate. Scale.',
+    caption: 'NAVOSYS primary master logo (Inverted for dark Deep Navy surfaces)',
   },
   {
     folderSegments: ['seed-assets', 'brand'],
     fileName: 'navosys-favicon.png',
+    mimetype: 'image/png',
     alternativeText: 'NAVOSYS icon',
     caption: 'NAVOSYS square brand icon for favicon and touch metadata',
   },
 ] as const;
+
+const LEGACY_LOGO_NAMES = new Set([
+  'navosys-logo-light.png',
+  'navosys-logo-dark.png',
+]);
 
 const PUBLIC_READ_ACTIONS = [
   'api::global-setting.global-setting.find',
@@ -58,25 +66,73 @@ async function ensurePublicReadPermissions(strapi: Core.Strapi): Promise<void> {
   }
 }
 
-async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
-  const existing = await strapi
-    .documents('api::global-setting.global-setting')
-    .findFirst({ status: 'published' });
+interface UploadedMediaRef {
+  id?: number;
+  name?: string | null;
+}
 
-  if (existing) {
+async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
+  const globalService = strapi.documents('api::global-setting.global-setting');
+  const existing = (await globalService.findFirst({
+    status: 'published',
+    populate: {
+      logoLight: true,
+      logoDark: true,
+      favicon: true,
+    },
+  })) as {
+    documentId?: string;
+    logoLight?: UploadedMediaRef | null;
+    logoDark?: UploadedMediaRef | null;
+    favicon?: UploadedMediaRef | null;
+  } | null;
+
+  const [logoLight, logoDark, favicon] = await Promise.all(
+    BRAND_ASSETS.map((asset) =>
+      ensureSeedMediaAsset(strapi, {
+        folderSegments: [...asset.folderSegments],
+        fileName: asset.fileName,
+        mimetype: asset.mimetype,
+        alternativeText: asset.alternativeText,
+        caption: asset.caption,
+      })
+    )
+  );
+
+  if (existing && existing.documentId) {
+    const patch: Record<string, number> = {};
+
+    if (
+      logoLight?.id &&
+      (!existing.logoLight ||
+        LEGACY_LOGO_NAMES.has(existing.logoLight.name ?? ''))
+    ) {
+      patch.logoLight = logoLight.id;
+    }
+
+    if (
+      logoDark?.id &&
+      (!existing.logoDark ||
+        LEGACY_LOGO_NAMES.has(existing.logoDark.name ?? ''))
+    ) {
+      patch.logoDark = logoDark.id;
+    }
+
+    if (favicon?.id && !existing.favicon) {
+      patch.favicon = favicon.id;
+    }
+
+    if (Object.keys(patch).length > 0) {
+      await globalService.update({
+        documentId: existing.documentId,
+        status: 'published',
+        data: patch,
+      });
+    }
     return;
   }
 
-  const [logoLight, logoDark, favicon] = await Promise.all(
-    BRAND_ASSETS.map((asset) => ensureSeedMediaAsset(strapi, {
-      folderSegments: [...asset.folderSegments],
-      fileName: asset.fileName,
-      alternativeText: asset.alternativeText,
-      caption: asset.caption,
-    }))
-  );
-
-  await strapi.documents('api::global-setting.global-setting').create({
+  await globalService.create({
     status: 'published',
     data: {
       siteName: 'NAVOSYS',

@@ -638,3 +638,97 @@ export interface RouteConflict {
   count: number;
   sources: string[];
 }
+
+export interface CmsCategory {
+  id?: number;
+  documentId?: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  order?: number;
+}
+
+export interface CmsTag {
+  id?: number;
+  documentId?: string;
+  name: string;
+  slug: string;
+}
+
+export interface CmsAuthor {
+  id?: number;
+  documentId?: string;
+  name: string;
+  slug: string;
+  roleTitle?: string | null;
+  bio?: string | null;
+  isEditorialTeam?: boolean;
+}
+
+export interface CmsArticleSummary {
+  id?: number;
+  documentId?: string;
+  title: string;
+  slug: string;
+  fullPath: string;
+  excerpt: string;
+  featuredImage: CmsMedia | null;
+  featuredImageAlt?: string | null;
+  publishedDate?: string | null;
+  readingTimeMinutes: number;
+  category: CmsCategory | null;
+  tags: CmsTag[];
+  author: CmsAuthor | null;
+  isFeatured: boolean;
+  isIndexable: boolean;
+  updatedAt?: string;
+}
+
+export interface CmsArticle extends CmsArticleSummary {
+  content: string;
+  relatedArticles: CmsArticleSummary[];
+  relatedServices: CmsServiceSummary[];
+  relatedIndustries: CmsIndustrySummary[];
+  primaryCta: CmsCta | null;
+  secondaryCta: CmsCta | null;
+  seo: CmsSeo | null;
+  sections?: CmsPageSection[];
+}
+
+export type LeadFormKind = "contact" | "quote" | "consultation" | "assessment";
+
+export interface CmsFormFieldConfig {
+  name: string;
+  label: string;
+  type:
+    | "text"
+    | "email"
+    | "tel"
+    | "textarea"
+    | "service-select"
+    | "industry-select"
+    | "assessment-select"
+    | "budget-select"
+    | "timeline-select";
+  required?: boolean;
+  placeholder?: string;
+}
+
+export interface CmsFormDefinition {
+  formKind: LeadFormKind;
+  title: string;
+  slug: string;
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  submitLabel: string;
+  successHeading: string;
+  successBody: string;
+  privacyConsentText: string;
+  fieldsConfig: CmsFormFieldConfig[];
+  selectOptions?: {
+    budgets?: string[];
+    timelines?: string[];
+    assessments?: Array<{ slug: string; label: string }>;
+  } | null;
+}

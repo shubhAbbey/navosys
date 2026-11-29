@@ -109,6 +109,10 @@ export function buildPageStructuredData(
     record.seo?.canonicalUrl
   );
   const baseUrl = getSiteBaseUrl(global);
+  const masterLogoUrl = buildCanonicalUrl(
+    global.logoLight?.url || "/brand/navosys-master-logo.svg",
+    global
+  );
 
   const graph: Record<string, unknown>[] = [
     {
@@ -125,6 +129,12 @@ export function buildPageStructuredData(
         "@type": "WebSite",
         name: global.siteName || "NAVOSYS",
         url: baseUrl,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: global.siteName || "NAVOSYS",
+        url: baseUrl,
+        logo: masterLogoUrl,
       },
     },
   ];

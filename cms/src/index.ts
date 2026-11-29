@@ -11,6 +11,8 @@ import { seedDataAnalyticsServices } from './bootstrap/seed-p12';
 import { seedAboutAndApproach } from './bootstrap/seed-p13';
 import { seedIndustries } from './bootstrap/seed-p14';
 import { seedCaseStudies } from './bootstrap/seed-p15';
+import { seedInsightsArticles } from './bootstrap/seed-p16';
+import { seedContactAndLeadSystem } from './bootstrap/seed-p17';
 
 export default {
   register(/* { strapi }: { strapi: Core.Strapi } */) {},
@@ -28,5 +30,7 @@ export default {
     await seedAboutAndApproach(strapi);
     await seedIndustries(strapi);
     await seedCaseStudies(strapi);
+    await seedInsightsArticles(strapi);
+    await seedContactAndLeadSystem(strapi);
   },
 };

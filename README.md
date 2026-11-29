@@ -26,7 +26,9 @@ Technical repository for the NAVOSYS company website MVP, structured according t
 - **P13 — About & Our Approach:** Implemented (awaiting formal acceptance).
 - **P14 — Industries & Dynamic Industry Engine:** Implemented (awaiting formal acceptance).
 - **P15 — Case Studies & Portfolio Engine:** Implemented (awaiting formal acceptance).
-- Subsequent phases (P16–P19) are not yet started.
+- **P16 — Insights, Blog & Content Marketing:** Implemented (awaiting formal acceptance).
+- **P17 — Contact, Get a Quote, Consultation & Assessment Lead System:** Implemented (awaiting formal acceptance).
+- Subsequent phases (P18–P19) are not yet started.
 
 ## Repository Structure
 

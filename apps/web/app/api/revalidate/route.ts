@@ -11,6 +11,10 @@ const ALLOWED_TAGS = new Set([
   "services",
   "industries",
   "case-studies",
+  "articles",
+  "categories",
+  "tags",
+  "form-definitions",
 ]);
 
 function secretsMatch(provided: string, expected: string): boolean {
@@ -58,7 +62,9 @@ export async function POST(request: Request): Promise<Response> {
           tag.startsWith("page:/") ||
           tag.startsWith("service:/") ||
           tag.startsWith("industry:/") ||
-          tag.startsWith("case-study:/"))
+          tag.startsWith("case-study:/") ||
+          tag.startsWith("article:/") ||
+          tag.startsWith("form-definition:"))
       ) {
         revalidateTag(tag);
         revalidatedTags.push(tag);

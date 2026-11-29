@@ -3,7 +3,12 @@ import type { Core } from '@strapi/strapi';
 type CollectionUid =
   | 'api::service.service'
   | 'api::industry.industry'
-  | 'api::case-study.case-study';
+  | 'api::case-study.case-study'
+  | 'api::article.article'
+  | 'api::category.category'
+  | 'api::tag.tag'
+  | 'api::author.author'
+  | 'api::form-definition.form-definition';
 
 export async function ensurePublicReadPermissions(
   strapi: Core.Strapi,

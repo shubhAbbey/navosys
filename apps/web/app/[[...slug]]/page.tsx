@@ -6,7 +6,9 @@ import {
   CaseStudiesCatalog,
   CaseStudyDetailView,
 } from "@/components/case-studies";
+import { LeadCaptureForm } from "@/components/forms";
 import { IndustriesCatalog, IndustryDetailView } from "@/components/industries";
+import { ArticleDetailView, InsightsCatalog } from "@/components/insights";
 import { SectionRenderer } from "@/components/sections";
 import { Breadcrumbs, StructuredData } from "@/components/seo";
 import { ServiceDetailView, ServicesCatalog } from "@/components/services";
@@ -31,9 +33,19 @@ import {
   slugArrayToPath,
 } from "@/lib/routes/normalize";
 import {
+  getAllPublishedArticlesForStatic,
+  getArticleFilterMeta,
+  getPublishedArticleByPath,
+  getPublishedArticles,
+} from "@/lib/strapi/articles";
+import {
   getAllPublishedCaseStudies,
   getPublishedCaseStudyByPath,
 } from "@/lib/strapi/case-studies";
+import {
+  getFormDefinition,
+  resolveFormKindFromPage,
+} from "@/lib/strapi/forms";
 import { getGlobalLayoutData } from "@/lib/strapi/global";
 import {
   getAllPublishedIndustries,
@@ -48,12 +60,14 @@ import {
   getAllPublishedServices,
   getPublishedServiceByPath,
 } from "@/lib/strapi/services";
+import { normalizeLeadPrefill } from "@/lib/validation/leads";
 import type { BreadcrumbItem, CmsPage } from "@/types/cms";
 
 export const revalidate = 60;
 
 interface CatchAllPageProps {
   params: Promise<{ slug?: string[] }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 async function isDraftPreviewEnabled(): Promise<boolean> {
@@ -68,11 +82,12 @@ async function isDraftPreviewEnabled(): Promise<boolean> {
 export async function generateStaticParams(): Promise<
   Array<{ slug?: string[] }>
 > {
-  const [pages, services, industries, caseStudies] = await Promise.all([
+  const [pages, services, industries, caseStudies, articles] = await Promise.all([
     getAllPublishedPages(),
     getAllPublishedServices(),
     getAllPublishedIndustries(),
     getAllPublishedCaseStudies(),
+    getAllPublishedArticlesForStatic(),
   ]);
 
   const combined = [
@@ -80,6 +95,7 @@ export async function generateStaticParams(): Promise<
     ...services.map((s) => ({ fullPath: s.fullPath, documentId: s.documentId })),
     ...industries.map((i) => ({ fullPath: i.fullPath, documentId: i.documentId })),
     ...caseStudies.map((c) => ({ fullPath: c.fullPath, documentId: c.documentId })),
+    ...articles.map((a) => ({ fullPath: a.fullPath, documentId: a.documentId })),
   ];
   const conflicts = new Set(
     detectRouteConflicts(combined).map((conflict) => conflict.fullPath)
@@ -138,6 +154,24 @@ export async function generateMetadata({
     }
   }
 
+  if (normalizedPath.startsWith("/insights/")) {
+    const article = await getPublishedArticleByPath(normalizedPath, {
+      preview,
+    });
+    if (article) {
+      return buildPageMetadata(
+        {
+          title: article.title,
+          fullPath: article.fullPath,
+          summary: article.excerpt,
+          isIndexable: article.isIndexable,
+          seo: article.seo,
+        },
+        layout.global
+      );
+    }
+  }
+
   return {
     title: layout.global.defaultSeoTitle || "NAVOSYS — Technical Foundation",
     description:
@@ -175,8 +209,12 @@ function renderOverviewWithCatalog(
   );
 }
 
-export default async function CmsCatchAllPage({ params }: CatchAllPageProps) {
+export default async function CmsCatchAllPage({
+  params,
+  searchParams,
+}: CatchAllPageProps) {
   const resolvedParams = await params;
+  const resolvedSearch = searchParams ? await searchParams : {};
   const normalizedPath = slugArrayToPath(resolvedParams.slug);
   const preview = await isDraftPreviewEnabled();
 
@@ -281,6 +319,35 @@ export default async function CmsCatchAllPage({ params }: CatchAllPageProps) {
       }
     }
 
+    if (normalizedPath.startsWith("/insights/")) {
+      const article = await getPublishedArticleByPath(normalizedPath, {
+        preview,
+      });
+      if (article) {
+        const articleStructuredData = buildPageStructuredData(
+          {
+            title: article.title,
+            fullPath: article.fullPath,
+            summary: article.excerpt,
+            isIndexable: article.isIndexable,
+            seo: article.seo,
+          },
+          layout.global,
+          [
+            { label: "Home", href: "/" },
+            { label: "Insights", href: "/insights" },
+            { label: article.title, href: article.fullPath },
+          ]
+        );
+        return (
+          <main id="main-content" className="bg-canvas text-navy">
+            <StructuredData data={articleStructuredData} />
+            <ArticleDetailView article={article} />
+          </main>
+        );
+      }
+    }
+
     if (normalizedPath === "/" && pageResult.source === "offline") {
       return (
         <main id="main-content" className="bg-canvas text-navy">
@@ -349,6 +416,70 @@ export default async function CmsCatchAllPage({ params }: CatchAllPageProps) {
       breadcrumbs,
       structuredData,
       <CaseStudiesCatalog caseStudies={caseStudies} />
+    );
+  }
+
+  if (page.pageType === "insights_overview") {
+    const pickParam = (v: string | string[] | undefined) =>
+      Array.isArray(v) ? v[0] : v;
+    const q = pickParam(resolvedSearch.q);
+    const category = pickParam(resolvedSearch.category);
+    const tag = pickParam(resolvedSearch.tag);
+    const rawPage = Number(pickParam(resolvedSearch.page));
+    const currentPage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+
+    const [{ articles, pagination }, filterMeta] = await Promise.all([
+      getPublishedArticles({ q, category, tag, page: currentPage, pageSize: 6 }),
+      getArticleFilterMeta(),
+    ]);
+
+    return renderOverviewWithCatalog(
+      page,
+      breadcrumbs,
+      structuredData,
+      <InsightsCatalog
+        articles={articles}
+        categories={filterMeta.categories}
+        tags={filterMeta.tags}
+        activeFilters={{ q, category, tag }}
+        pagination={pagination}
+      />
+    );
+  }
+
+  if (page.pageType === "contact") {
+    const formKind = resolveFormKindFromPage(page.fullPath, page.sections);
+    const [formDef, services, industries] = await Promise.all([
+      getFormDefinition(formKind),
+      getAllPublishedServices(),
+      getAllPublishedIndustries(),
+    ]);
+    const prefill = normalizeLeadPrefill(resolvedSearch, {
+      allowedServices: services.map((s) => s.slug),
+      allowedIndustries: industries.map((i) => i.slug),
+      allowedAssessments: formDef.selectOptions?.assessments?.map((a) => a.slug),
+    });
+
+    const filteredSections = (page.sections ?? []).filter(
+      (section) => section.__component !== "sections.form-placeholder"
+    );
+    const filteredPage: CmsPage = {
+      ...page,
+      sections: filteredSections,
+    };
+
+    return renderOverviewWithCatalog(
+      filteredPage,
+      breadcrumbs,
+      structuredData,
+      <LeadCaptureForm
+        definition={formDef}
+        services={services}
+        industries={industries}
+        global={layout.global}
+        prefill={prefill}
+        sourcePath={page.fullPath}
+      />
     );
   }
 
