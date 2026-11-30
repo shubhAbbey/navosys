@@ -459,8 +459,10 @@ export function LeadCaptureForm({
           ) : (
             <p className="text-xs text-navy-muted">
               Select your country code and enter your mobile number. Clicking{" "}
-              <strong className="font-semibold text-navy">Get OTP</strong> below
-              will send a 6-digit verification code.
+              <strong className="font-semibold text-navy">
+                {definition.submitLabel}
+              </strong>{" "}
+              below will send a 6-digit verification code.
             </p>
           )}
         </div>
@@ -601,13 +603,9 @@ export function LeadCaptureForm({
   const isOtpReadyToVerifySubmit = !hasPhoneOtpFlow || !otpToken || otpCode.trim().length === 6;
   const primaryButtonDisabled =
     otpSending || submitting || (hasPhoneOtpFlow && Boolean(otpToken) && !isOtpReadyToVerifySubmit);
-  const primaryButtonLabel = otpSending
-    ? "Sending OTP..."
-    : submitting
-      ? "Submitting..."
-      : hasPhoneOtpFlow && !otpToken
-        ? "Get OTP"
-        : definition.submitLabel;
+  const primaryButtonLabel = submitting
+    ? "Submitting..."
+    : definition.submitLabel;
 
   return (
     <Section surface="sand" spacing="default" aria-labelledby="lead-form-heading">
@@ -785,6 +783,7 @@ export function LeadCaptureForm({
                       variant="primary"
                       size="lg"
                       disabled={primaryButtonDisabled}
+                      aria-busy={otpSending || submitting}
                     >
                       {primaryButtonLabel}
                     </Button>

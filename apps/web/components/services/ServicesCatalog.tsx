@@ -5,14 +5,15 @@ import { useState } from "react";
 import {
   ArrowRightIcon,
   Badge,
-  CapabilityIcon,
   Card,
   Container,
   Heading,
+  LazySection,
   Section,
   Text,
 } from "@/components/ui";
 import { CmsMediaImage } from "@/components/sections/section-utils";
+import { resolveServiceHeroVisual } from "@/lib/media/service-visuals";
 import {
   SERVICE_PILLAR_META,
   type CmsServiceSummary,
@@ -36,6 +37,8 @@ function ServiceCard({
   service: CmsServiceSummary;
   cardSurface?: "white" | "ivory" | "sand";
 }) {
+  const heroVisual = resolveServiceHeroVisual(service);
+
   return (
     <Card
       surface={cardSurface}
@@ -43,20 +46,15 @@ function ServiceCard({
       className="group flex flex-col justify-between"
     >
       <div>
-        {service.featuredImage?.url ? (
-          <div className="mb-5 overflow-hidden rounded-lg border border-border/70 bg-canvas">
-            <CmsMediaImage
-              media={service.featuredImage}
-              altOverride={service.featuredImageAlt}
-              fallbackAlt={service.title}
-              className="aspect-16/10 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          </div>
-        ) : (
-          <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-canvas text-navy">
-            <CapabilityIcon hint={service.pillar} className="h-5 w-5" />
-          </div>
-        )}
+        <div className="mb-5 overflow-hidden rounded-lg border border-border/70 bg-canvas">
+          <CmsMediaImage
+            media={heroVisual.media}
+            altOverride={heroVisual.alt}
+            fallbackAlt={service.title}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="aspect-16/10 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="neutral">{getPillarLabel(service.pillar)}</Badge>
@@ -107,28 +105,31 @@ export function ServicesCatalog({ services }: ServicesCatalogProps) {
   return (
     <>
       {featuredServices.length > 0 ? (
-        <Section surface="sand" spacing="default" aria-labelledby="featured-services-heading">
-          <Container size="wide">
-            <Text variant="eyebrow" className="text-navy">
-              Highlighted Capabilities
-            </Text>
-            <Heading as="h2" id="featured-services-heading" className="mt-2 text-ink">
-              Featured Services
-            </Heading>
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {featuredServices.map((service) => (
-                <ServiceCard
-                  key={`featured-${service.slug}`}
-                  service={service}
-                  cardSurface="white"
-                />
-              ))}
-            </div>
-          </Container>
-        </Section>
+        <LazySection>
+          <Section surface="sand" spacing="default" aria-labelledby="featured-services-heading">
+            <Container size="wide">
+              <Text variant="eyebrow" className="text-navy">
+                Highlighted Capabilities
+              </Text>
+              <Heading as="h2" id="featured-services-heading" className="mt-2 text-ink">
+                Featured Services
+              </Heading>
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {featuredServices.map((service) => (
+                  <ServiceCard
+                    key={`featured-${service.slug}`}
+                    service={service}
+                    cardSurface="white"
+                  />
+                ))}
+              </div>
+            </Container>
+          </Section>
+        </LazySection>
       ) : null}
 
-      <Section surface="ivory" spacing="default" aria-labelledby="all-services-heading">
+      <LazySection>
+        <Section surface="ivory" spacing="default" aria-labelledby="all-services-heading">
         <Container size="wide">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
@@ -202,7 +203,8 @@ export function ServicesCatalog({ services }: ServicesCatalogProps) {
             </Card>
           )}
         </Container>
-      </Section>
+        </Section>
+      </LazySection>
     </>
   );
 }

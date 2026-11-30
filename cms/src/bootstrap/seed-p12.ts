@@ -22,6 +22,22 @@ export async function seedDataAnalyticsServices(
       'Flat architectural editorial graphic depicting analytical charts and executive reporting modules',
     caption: 'NAVOSYS BI & Visualization Visual',
   });
+  const lakehouseImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-data-lakehouse-flow.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      '3D architectural conduits streaming telemetry into layered analytical SQL warehouse tiers',
+    caption: 'NAVOSYS Data Lakehouse & Streaming Architecture Visual',
+  });
+  const execAnalyticsImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-executive-analytics-ui.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      'Floating frosted-glass executive analytics panels displaying smooth trend waveforms and KPI gauges',
+    caption: 'NAVOSYS Executive Analytics Visualization Visual',
+  });
 
   const dataEngId = await ensurePublishedService(strapi, 'data-engineering', {
     title: 'Data Engineering',
@@ -273,9 +289,9 @@ export async function seedDataAnalyticsServices(
       'Clear, accessible interactive dashboards and embedded analytical views engineered for fast comprehension rather than visual noise.',
     description:
       'Dashboards fail when overloaded with crowded gauges, low-contrast colors, and slow ad-hoc queries.\n\nNAVOSYS designs calm, crisp visual hierarchy—both inside dedicated BI tools and embedded directly inside custom web portals—so operators identify trends, bottlenecks, and outliers within seconds.',
-    featuredImage: biImage?.id ?? null,
+    featuredImage: execAnalyticsImage?.id ?? biImage?.id ?? null,
     featuredImageAlt:
-      'Flat architectural editorial graphic depicting analytical charts and executive reporting modules',
+      'Floating frosted-glass executive analytics panels displaying smooth trend waveforms and KPI gauges',
     capabilities: [
       {
         title: 'Decision-Focused Visual Hierarchy',
@@ -397,9 +413,9 @@ export async function seedDataAnalyticsServices(
         'Clean ETL/ELT data engineering pipelines, governed business intelligence modeling, and decision-ready visualization.',
       description:
         'Analytical confidence starts beneath the dashboard—with reliable source ingestion, reconciled definitions, and thoughtful visual design.\n\nNAVOSYS helps organizations eliminate spreadsheet bottlenecks and fragmented metrics by engineering clean pipelines, unified data marts, and crisp operational reporting tailored to how teams actually make decisions.',
-      featuredImage: dataEngImage?.id ?? null,
+      featuredImage: lakehouseImage?.id ?? dataEngImage?.id ?? null,
       featuredImageAlt:
-        'Minimal Swiss architectural diagram showing clean data ingestion streams entering validated warehouse layers',
+        '3D architectural conduits streaming telemetry into layered analytical SQL warehouse tiers',
       capabilities: [
         {
           title: 'Data Engineering Pipelines',

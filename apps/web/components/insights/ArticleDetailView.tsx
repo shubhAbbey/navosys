@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CtaBannerSection, SectionRenderer } from "@/components/sections";
 import { CmsMediaImage } from "@/components/sections/section-utils";
 import { Breadcrumbs } from "@/components/seo";
-import { Badge, ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
+import { Badge, ButtonLink, Card, Container, Heading, LazySection, Section, Text } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
 import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { BreadcrumbItem, CmsArticle } from "@/types/cms";
@@ -116,6 +116,7 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
                     media={article.featuredImage}
                     altOverride={article.featuredImageAlt}
                     fallbackAlt={article.title}
+                    priority
                     className="aspect-4/3 w-full rounded-xl object-cover"
                   />
                 </div>
@@ -165,12 +166,13 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
       </Section>
 
       {article.sections && article.sections.length > 0 ? (
-        <SectionRenderer sections={article.sections} />
+        <SectionRenderer sections={article.sections} eagerFirst={false} />
       ) : null}
 
       {(article.relatedArticles.length > 0 ||
         article.relatedServices.length > 0) && (
-        <Section surface="ivory" spacing="default" aria-labelledby="article-related-heading">
+        <LazySection>
+          <Section surface="ivory" spacing="default" aria-labelledby="article-related-heading">
           <Container size="wide">
             <Text variant="eyebrow" className="text-navy">
               Continue Exploring
@@ -234,21 +236,24 @@ export function ArticleDetailView({ article }: ArticleDetailViewProps) {
               ))}
             </div>
           </Container>
-        </Section>
+          </Section>
+        </LazySection>
       )}
 
-      <CtaBannerSection
-        section={{
-          __component: "sections.cta-banner",
-          eyebrow: "Put Guidance Into Practice",
-          heading: "Discuss Your Next Engineering Initiative With NAVOSYS",
-          body: "Schedule a consultation or request a structured technical assessment.",
-          primaryCta,
-          secondaryCta,
-          surface: "navy",
-          spacing: "default",
-        }}
-      />
+      <LazySection>
+        <CtaBannerSection
+          section={{
+            __component: "sections.cta-banner",
+            eyebrow: "Put Guidance Into Practice",
+            heading: "Discuss Your Next Engineering Initiative With NAVOSYS",
+            body: "Schedule a consultation or request a structured technical assessment.",
+            primaryCta,
+            secondaryCta,
+            surface: "navy",
+            spacing: "default",
+          }}
+        />
+      </LazySection>
     </>
   );
 }

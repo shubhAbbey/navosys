@@ -7,6 +7,7 @@ import {
   ClockIcon,
   Container,
   Heading,
+  LazySection,
   SearchIcon,
   Section,
   Text,
@@ -201,7 +202,8 @@ export function InsightsCatalog({
             ) : null}
           </Card>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <LazySection>
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {articles.map((article) => (
               <Card
                 key={article.slug}
@@ -255,8 +257,9 @@ export function InsightsCatalog({
                   </Link>
                 </div>
               </Card>
-            ))}
-          </div>
+              ))}
+            </div>
+          </LazySection>
         )}
 
         {pagination.pageCount > 1 ? (

@@ -94,7 +94,13 @@ function HeroVisualPlaceholder() {
   );
 }
 
-export function HeroSection({ section }: { section: HeroSectionData }) {
+export function HeroSection({
+  section,
+  priorityMedia = true,
+}: {
+  section: HeroSectionData;
+  priorityMedia?: boolean;
+}) {
   const surface = section.surface ?? "ivory";
   const isDark = surface === "navy";
   const isMist = surface === "sand";
@@ -179,6 +185,7 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
               media={section.media}
               altOverride={section.mediaAlt}
               fallbackAlt={section.heading}
+              priority={priorityMedia}
               className="h-auto w-full rounded-xl object-cover"
             />
           </div>
@@ -190,8 +197,10 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
 
 export function SplitHeroSection({
   section,
+  priorityMedia = true,
 }: {
   section: SplitHeroSectionData;
+  priorityMedia?: boolean;
 }) {
   const surface = section.surface ?? "ivory";
   const isDark = surface === "navy";
@@ -302,6 +311,7 @@ export function SplitHeroSection({
                   media={section.media}
                   altOverride={section.mediaAlt}
                   fallbackAlt={section.heading}
+                  priority={priorityMedia}
                   className="h-auto w-full rounded-xl object-cover"
                 />
               </div>

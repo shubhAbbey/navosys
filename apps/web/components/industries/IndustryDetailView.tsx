@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CardGridSection, CtaBannerSection, SectionRenderer } from "@/components/sections";
 import { CmsMediaImage } from "@/components/sections/section-utils";
 import { Breadcrumbs } from "@/components/seo";
-import { Badge, ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
+import { Badge, ButtonLink, Card, Container, Heading, LazySection, Section, Text } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
 import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { BreadcrumbItem, CmsIndustry } from "@/types/cms";
@@ -88,6 +88,7 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
                     media={industry.featuredImage}
                     altOverride={industry.featuredImageAlt}
                     fallbackAlt={industry.title}
+                    priority
                     className="aspect-4/3 w-full rounded-xl object-cover"
                   />
                 </div>
@@ -177,92 +178,98 @@ export function IndustryDetailView({ industry }: IndustryDetailViewProps) {
       ) : null}
 
       {industry.sections && industry.sections.length > 0 ? (
-        <SectionRenderer sections={industry.sections} />
+        <SectionRenderer sections={industry.sections} eagerFirst={false} />
       ) : null}
 
       {industry.relatedServices.length > 0 ? (
-        <Section surface="ivory" spacing="default" aria-labelledby="ind-related-services">
-          <Container size="wide">
-            <Text variant="eyebrow" className="text-navy">
-              Applicable Services
-            </Text>
-            <Heading as="h2" id="ind-related-services" className="mt-2 text-ink">
-              Relevant NAVOSYS Practices
-            </Heading>
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {industry.relatedServices.map((svc) => (
-                <Card key={svc.slug} surface="white" interactive className="flex flex-col justify-between">
-                  <div>
-                    <Heading as="h3" className="text-ink">{svc.title}</Heading>
-                    <Text variant="muted" className="mt-2 text-sm">
-                      {svc.summary}
-                    </Text>
-                  </div>
-                  <div className="mt-4 border-t border-border pt-3">
-                    <Link
-                      href={svc.fullPath}
-                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
-                    >
-                      View service
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </Container>
-        </Section>
+        <LazySection>
+          <Section surface="ivory" spacing="default" aria-labelledby="ind-related-services">
+            <Container size="wide">
+              <Text variant="eyebrow" className="text-navy">
+                Applicable Services
+              </Text>
+              <Heading as="h2" id="ind-related-services" className="mt-2 text-ink">
+                Relevant NAVOSYS Practices
+              </Heading>
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {industry.relatedServices.map((svc) => (
+                  <Card key={svc.slug} surface="white" interactive className="flex flex-col justify-between">
+                    <div>
+                      <Heading as="h3" className="text-ink">{svc.title}</Heading>
+                      <Text variant="muted" className="mt-2 text-sm">
+                        {svc.summary}
+                      </Text>
+                    </div>
+                    <div className="mt-4 border-t border-border pt-3">
+                      <Link
+                        href={svc.fullPath}
+                        className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
+                      >
+                        View service
+                      </Link>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </Container>
+          </Section>
+        </LazySection>
       ) : null}
 
       {industry.relatedCaseStudies.length > 0 ? (
-        <Section surface="sand" spacing="default" aria-labelledby="ind-related-cs">
-          <Container size="wide">
-            <Text variant="eyebrow" className="text-navy">
-              Reference Architectures
-            </Text>
-            <Heading as="h2" id="ind-related-cs" className="mt-2 text-ink">
-              Related Case Studies
-            </Heading>
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {industry.relatedCaseStudies.map((cs) => (
-                <Card key={cs.slug} surface="white" interactive className="flex flex-col justify-between">
-                  <div>
-                    <Badge variant="gold">
-                      {cs.isConceptual ? "Conceptual Example" : cs.categoryLabel}
-                    </Badge>
-                    <Heading as="h3" className="mt-3 text-ink">
-                      {cs.title}
-                    </Heading>
-                    <Text variant="muted" className="mt-2 text-sm">
-                      {cs.summary}
-                    </Text>
-                  </div>
-                  <div className="mt-4 border-t border-border pt-3">
-                    <Link
-                      href={cs.fullPath}
-                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
-                    >
-                      Read blueprint
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </Container>
-        </Section>
+        <LazySection>
+          <Section surface="sand" spacing="default" aria-labelledby="ind-related-cs">
+            <Container size="wide">
+              <Text variant="eyebrow" className="text-navy">
+                Reference Architectures
+              </Text>
+              <Heading as="h2" id="ind-related-cs" className="mt-2 text-ink">
+                Related Case Studies
+              </Heading>
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {industry.relatedCaseStudies.map((cs) => (
+                  <Card key={cs.slug} surface="white" interactive className="flex flex-col justify-between">
+                    <div>
+                      <Badge variant="gold">
+                        {cs.isConceptual ? "Conceptual Example" : cs.categoryLabel}
+                      </Badge>
+                      <Heading as="h3" className="mt-3 text-ink">
+                        {cs.title}
+                      </Heading>
+                      <Text variant="muted" className="mt-2 text-sm">
+                        {cs.summary}
+                      </Text>
+                    </div>
+                    <div className="mt-4 border-t border-border pt-3">
+                      <Link
+                        href={cs.fullPath}
+                        className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
+                      >
+                        Read blueprint
+                      </Link>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </Container>
+          </Section>
+        </LazySection>
       ) : null}
 
-      <CtaBannerSection
-        section={{
-          __component: "sections.cta-banner",
-          eyebrow: "Plan With NAVOSYS",
-          heading: `Explore ${industry.title} Architecture Solutions`,
-          body: "Request a scoped consultation or project estimate aligned to your sector requirements.",
-          primaryCta,
-          secondaryCta,
-          surface: "navy",
-          spacing: "default",
-        }}
-      />
+      <LazySection>
+        <CtaBannerSection
+          section={{
+            __component: "sections.cta-banner",
+            eyebrow: "Plan With NAVOSYS",
+            heading: `Explore ${industry.title} Architecture Solutions`,
+            body: "Request a scoped consultation or project estimate aligned to your sector requirements.",
+            primaryCta,
+            secondaryCta,
+            surface: "navy",
+            spacing: "default",
+          }}
+        />
+      </LazySection>
     </>
   );
 }

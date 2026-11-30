@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ButtonLink, Heading, Text } from "@/components/ui";
 import { isSafeLinkUrl } from "@/lib/content/safe-rich-text";
 import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
-import { isLocalMediaUrl } from "@/lib/strapi/client";
+import { shouldUseUnoptimizedImage } from "@/lib/strapi/client";
 import type {
   CmsCta,
   CmsMedia,
@@ -163,16 +163,23 @@ export function SectionCtaPair({
   );
 }
 
+const MIST_BLUR_DATA_URL =
+  "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F5F8FB'/%3E%3Cstop offset='100%25' stop-color='%23E2EBF3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='10' fill='url(%23g)'/%3E%3C/svg%3E";
+
 export function CmsMediaImage({
   media,
   altOverride,
   fallbackAlt,
   className = "h-auto w-full rounded-xl border border-border object-cover",
+  priority = false,
+  sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px",
 }: {
   media: CmsMedia | null | undefined;
   altOverride?: string | null;
   fallbackAlt: string;
   className?: string;
+  priority?: boolean;
+  sizes?: string;
 }) {
   if (!media?.url) {
     return null;
@@ -188,7 +195,16 @@ export function CmsMediaImage({
       alt={alt}
       width={width}
       height={height}
-      unoptimized={isLocalMediaUrl(media.url)}
+      sizes={sizes}
+      quality={85}
+      {...(priority
+        ? { priority: true }
+        : {
+            loading: "lazy" as const,
+            placeholder: "blur" as const,
+            blurDataURL: MIST_BLUR_DATA_URL,
+          })}
+      unoptimized={shouldUseUnoptimizedImage(media.url)}
       className={className}
     />
   );

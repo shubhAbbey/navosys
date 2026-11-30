@@ -298,7 +298,7 @@ describe("Mobile Number + Country Code + OTP Verification & Unverified Lead Capt
     ).toBe("verified");
   });
 
-  it("renders a single transforming button (Get OTP -> disabled Request Quote -> enabled after 6-digit OTP) and auto-records unverified lead after timeout", async () => {
+  it("renders a single form-label button (Request Quote -> OTP input -> disabled Request Quote -> enabled after 6-digit OTP) and auto-records unverified lead after timeout", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes("/api/leads/otp/send")) {
@@ -351,11 +351,11 @@ describe("Mobile Number + Country Code + OTP Verification & Unverified Lead Capt
       />
     );
 
-    // Initially only ONE button ("Get OTP") exists — no Request Quote button yet
+    // Initially only ONE button showing actual form submitLabel ("Request Quote")
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Get OTP" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Request Quote" })).toBeEnabled();
     expect(
-      screen.queryByRole("button", { name: "Request Quote" })
+      screen.queryByRole("button", { name: "Get OTP" })
     ).not.toBeInTheDocument();
 
     const countrySelect = screen.getByLabelText("Country code");
@@ -379,13 +379,13 @@ describe("Mobile Number + Country Code + OTP Verification & Unverified Lead Capt
     });
     fireEvent.click(screen.getByRole("checkbox"));
 
-    fireEvent.click(screen.getByRole("button", { name: "Get OTP" }));
+    fireEvent.click(screen.getByRole("button", { name: "Request Quote" }));
 
     await waitFor(() => {
       expect(screen.getByLabelText(/Verification OTP/)).toBeInTheDocument();
     });
 
-    // Still only ONE button, now transformed to "Request Quote" and disabled until 6 digits entered
+    // Still only ONE button keeping "Request Quote" label, now disabled until 6 digits entered
     expect(screen.getAllByRole("button")).toHaveLength(1);
     const submitBtn = screen.getByRole("button", { name: "Request Quote" });
     expect(submitBtn).toBeDisabled();

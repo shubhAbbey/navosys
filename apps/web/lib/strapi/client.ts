@@ -27,6 +27,25 @@ export function resolveStrapiMediaUrl(url: string | null | undefined): string | 
   return `${baseUrl}${normalizedPath}`;
 }
 
+export function shouldUseUnoptimizedImage(url: string): boolean {
+  if (/\.svg(?:[?#].*)?$/i.test(url)) {
+    return true;
+  }
+  if (url.startsWith("/")) {
+    return false;
+  }
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1" ||
+      parsed.hostname === "::1"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function isLocalMediaUrl(url: string): boolean {
   if (url.startsWith("/")) {
     return true;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRightIcon, Badge, Card, Container, Heading, Section, Text } from "@/components/ui";
+import { ArrowRightIcon, Badge, Card, Container, Heading, LazySection, Section, Text } from "@/components/ui";
 import { CmsMediaImage } from "@/components/sections/section-utils";
 import type { CmsCaseStudySummary } from "@/types/cms";
 
@@ -91,7 +91,8 @@ export function CaseStudiesCatalog({ caseStudies }: CaseStudiesCatalogProps) {
             </Text>
           </Card>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <LazySection>
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {visibleStudies.map((study) => (
               <Card
                 key={study.slug}
@@ -143,7 +144,8 @@ export function CaseStudiesCatalog({ caseStudies }: CaseStudiesCatalogProps) {
                 </div>
               </Card>
             ))}
-          </div>
+            </div>
+          </LazySection>
         )}
       </Container>
     </Section>

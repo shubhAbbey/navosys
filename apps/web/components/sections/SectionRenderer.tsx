@@ -1,3 +1,4 @@
+import { LazySection } from "@/components/ui";
 import type { CmsPageSection } from "@/types/cms";
 import {
   CardGridSection,
@@ -26,12 +27,14 @@ import {
 } from "./MediaAndConversionSections";
 import { TabsSection } from "./TabsInteractive";
 
-function renderSection(section: CmsPageSection) {
+function renderSection(section: CmsPageSection, isFirstSection: boolean) {
   switch (section.__component) {
     case "sections.hero":
-      return <HeroSection section={section} />;
+      return <HeroSection section={section} priorityMedia={isFirstSection} />;
     case "sections.split-hero":
-      return <SplitHeroSection section={section} />;
+      return (
+        <SplitHeroSection section={section} priorityMedia={isFirstSection} />
+      );
     case "sections.image-text":
       return <ImageTextSection section={section} />;
     case "sections.rich-text":
@@ -71,13 +74,19 @@ function renderSection(section: CmsPageSection) {
 
 export interface SectionRendererProps {
   sections: CmsPageSection[] | undefined;
+  /** Set false when sections render below an existing page hero (e.g. detail views). */
+  eagerFirst?: boolean;
 }
 
 /**
  * Typed Dynamic Zone section registry: filters hidden sections, orders deterministically,
- * and dispatches only approved finite section components.
+ * and dispatches only approved finite section components with scroll-based lazy loading
+ * for below-the-fold sections.
  */
-export function SectionRenderer({ sections }: SectionRendererProps) {
+export function SectionRenderer({
+  sections,
+  eagerFirst = true,
+}: SectionRendererProps) {
   if (!Array.isArray(sections) || sections.length === 0) {
     return null;
   }
@@ -92,14 +101,25 @@ export function SectionRenderer({ sections }: SectionRendererProps) {
 
   return (
     <>
-      {orderedVisible.map(({ section, index }) => (
-        <div
-          key={`${section.__component}-${section.id ?? index}`}
-          data-section-component={section.__component}
-        >
-          {renderSection(section)}
-        </div>
-      ))}
+      {orderedVisible.map(({ section, index }, visiblePosition) => {
+        const key = `${section.__component}-${section.id ?? index}`;
+        const isFirst = eagerFirst && visiblePosition === 0;
+        const content = renderSection(section, isFirst);
+
+        if (isFirst) {
+          return (
+            <div key={key} data-section-component={section.__component}>
+              {content}
+            </div>
+          );
+        }
+
+        return (
+          <LazySection key={key} data-section-component={section.__component}>
+            {content}
+          </LazySection>
+        );
+      })}
     </>
   );
 }

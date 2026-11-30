@@ -22,6 +22,22 @@ export async function seedSoftwareEngineeringServices(
       'Editorial geometric illustration of incremental monolith-to-modular software modernization',
     caption: 'NAVOSYS Application Modernization Visual',
   });
+  const webMobileImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-web-mobile-platforms.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      'Minimalist showcase of layered enterprise web workspace glass panels beside a precision mobile application frame',
+    caption: 'NAVOSYS Web & Mobile Platforms Visual',
+  });
+  const enterpriseApiImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-enterprise-api-platform.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      'Isometric architectural illustration of API gateway portals, microservices blocks, and relational database clusters',
+    caption: 'NAVOSYS Enterprise API & System Platform Visual',
+  });
 
   const webDevId = await ensurePublishedService(strapi, 'web-development', {
     title: 'Web Development',
@@ -30,9 +46,9 @@ export async function seedSoftwareEngineeringServices(
       'Server-first, accessible web applications and customer portals built with strict TypeScript, semantic HTML, and predictable performance.',
     description:
       'Modern web platforms serve as critical operational software—not brochureware. They must load quickly, protect user sessions, meet WCAG accessibility expectations, and integrate cleanly with backend APIs and CMS workflows.\n\nNAVOSYS builds lean web applications using Next.js, React, TypeScript, and PostgreSQL without heavy client-bundle bloat.',
-    featuredImage: engImage?.id ?? null,
+    featuredImage: webMobileImage?.id ?? engImage?.id ?? null,
     featuredImageAlt:
-      'Minimal architectural blueprint showing layered web, mobile, and modular API software components',
+      'Minimalist showcase of layered enterprise web workspace glass panels beside a precision mobile application frame',
     capabilities: [
       {
         title: 'App Router & Server-First Architecture',
@@ -147,9 +163,9 @@ export async function seedSoftwareEngineeringServices(
         'Cross-platform iOS and Android field, customer, and internal workflow applications backed by resilient offline-tolerant APIs.',
       description:
         'Effective mobile software focuses on fast cold starts, reliable connectivity recovery, secure token storage, and clear task flows—not unnecessary native complexity.\n\nNAVOSYS delivers cross-platform mobile applications alongside their supporting APIs and admin consoles as a single cohesive system.',
-      featuredImage: engImage?.id ?? null,
+      featuredImage: webMobileImage?.id ?? engImage?.id ?? null,
       featuredImageAlt:
-        'Minimal architectural blueprint showing layered web, mobile, and modular API software components',
+        'Minimalist showcase of layered enterprise web workspace glass panels beside a precision mobile application frame',
       capabilities: [
         {
           title: 'Cross-Platform Client Engineering',
@@ -264,9 +280,9 @@ export async function seedSoftwareEngineeringServices(
         'Bespoke internal platforms, B2B portals, and multi-tenant core systems designed for role-based security, auditability, and scale.',
       description:
         'Off-the-shelf SaaS rarely covers core operational differentiators cleanly once spreadsheets, custom pricing rules, and multi-system approvals accumulate.\n\nNAVOSYS builds structured enterprise platforms centered on clean relational data models, explicit authorization boundaries, audit logs, and dependable ERP/CRM integrations.',
-      featuredImage: modImage?.id ?? null,
+      featuredImage: enterpriseApiImage?.id ?? modImage?.id ?? null,
       featuredImageAlt:
-        'Editorial geometric illustration of incremental monolith-to-modular software modernization',
+        'Isometric architectural illustration of API gateway portals, microservices blocks, and relational database clusters',
       capabilities: [
         {
           title: 'Domain Data Modeling & PostgreSQL',
@@ -382,9 +398,9 @@ export async function seedSoftwareEngineeringServices(
         'Steady dependency upgrades, bug triage, security patching, test coverage hardening, and long-term codebase stewardship.',
       description:
         'Business software decays quickly when frameworks age out of security support and original institutional knowledge fades.\n\nNAVOSYS provides structured maintenance retainers covering dependency hygiene, root-cause bug resolution, regression test expansion, and controlled minor enhancements—without reckless rewrites.',
-      featuredImage: modImage?.id ?? null,
+      featuredImage: enterpriseApiImage?.id ?? modImage?.id ?? null,
       featuredImageAlt:
-        'Editorial geometric illustration of incremental monolith-to-modular software modernization',
+        'Isometric architectural illustration of API gateway portals, microservices blocks, and relational database clusters',
       capabilities: [
         {
           title: 'Security & Dependency Lifecycle',
