@@ -36,6 +36,18 @@
       "required": false,
       "allowedTypes": ["images"]
     },
+    "brandMark": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "brandMarkDark": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
     "favicon": {
       "type": "media",
       "multiple": false,

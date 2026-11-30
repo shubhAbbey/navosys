@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ButtonLink, CloseIcon } from "@/components/ui";
@@ -8,7 +9,7 @@ import {
   buildCtaTrackingProps,
   shouldSuppressConversionUi,
 } from "@/lib/conversion/cta-audit";
-import type { CmsConversionConfig, CmsCta } from "@/types/cms";
+import type { CmsConversionConfig, CmsCta, CmsMedia } from "@/types/cms";
 
 const DISMISS_STORAGE_KEY = "navosys:sticky-cta:dismissed";
 
@@ -16,6 +17,7 @@ export interface StickyConversionBarProps {
   config?: CmsConversionConfig | null;
   fallbackPrimaryCta?: CmsCta | null;
   fallbackSecondaryCta?: CmsCta | null;
+  brandMark?: CmsMedia | null;
   /** Optional override for test environments without needing to mock scroll offsets. */
   forceVisible?: boolean;
 }
@@ -30,8 +32,10 @@ export function StickyConversionBar({
   config,
   fallbackPrimaryCta,
   fallbackSecondaryCta,
+  brandMark,
   forceVisible = false,
 }: StickyConversionBarProps) {
+  const markUrl = brandMark?.url || "/brand/navosys-mark.svg";
   const pathname = usePathname();
   const [dismissed, setDismissed] = useState(false);
   const [scrolledPast, setScrolledPast] = useState(forceVisible);
@@ -124,9 +128,20 @@ export function StickyConversionBar({
           <div className="flex items-start justify-between gap-3">
             <div>
               {config?.eyebrow ? (
-                <p className="text-[11px] font-semibold tracking-[0.12em] text-teal uppercase">
-                  {config.eyebrow}
-                </p>
+                <div className="flex items-center gap-2">
+                  <Image
+                    src={markUrl}
+                    alt=""
+                    aria-hidden="true"
+                    width={brandMark?.width ?? 742}
+                    height={brandMark?.height ?? 344}
+                    unoptimized
+                    className="h-3.5 w-auto shrink-0"
+                  />
+                  <p className="text-[11px] font-semibold tracking-[0.12em] text-teal uppercase">
+                    {config.eyebrow}
+                  </p>
+                </div>
               ) : null}
               <p className="mt-0.5 text-sm font-semibold leading-snug text-ink">
                 {config?.headline || "Ready to scope your engineering roadmap?"}

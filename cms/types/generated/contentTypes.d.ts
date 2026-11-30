@@ -879,6 +879,7 @@ export interface ApiLeadLead extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<false>;
     consentTextSnapshot: Schema.Attribute.Text;
+    countryCode: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -926,7 +927,13 @@ export interface ApiLeadLead extends Struct.CollectionTypeSchema {
     utmMedium: Schema.Attribute.String;
     utmSource: Schema.Attribute.String;
     utmTerm: Schema.Attribute.String;
-    workEmail: Schema.Attribute.Email & Schema.Attribute.Required;
+    verificationStatus: Schema.Attribute.Enumeration<
+      ['unverified', 'verified']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'unverified'>;
+    verifiedAt: Schema.Attribute.DateTime;
+    workEmail: Schema.Attribute.Email;
   };
 }
 

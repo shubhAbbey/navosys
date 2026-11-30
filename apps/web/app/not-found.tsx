@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   Badge,
   ButtonLink,
@@ -19,7 +20,17 @@ export default function NotFound() {
       >
         <Container size="narrow">
           <Card surface="white" className="mx-auto max-w-xl">
-            <Badge variant="neutral">404</Badge>
+            <div className="flex items-center justify-between gap-3">
+              <Badge variant="neutral">404</Badge>
+              <Image
+                src="/brand/navosys-mark.svg"
+                alt="NAVOSYS mark"
+                width={742}
+                height={344}
+                unoptimized
+                className="h-5 w-auto shrink-0"
+              />
+            </div>
             <Heading as="h1" id="not-found-heading" className="mt-4 text-ink">
               Page not found
             </Heading>

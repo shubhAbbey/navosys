@@ -17,8 +17,11 @@ async function ensureFormDefinition(
   data: Record<string, unknown>
 ): Promise<void> {
   const docs = strapi.documents('api::form-definition.form-definition') as unknown as {
-    findMany: (p?: Record<string, unknown>) => Promise<Array<{ documentId: string }>>;
+    findMany: (p?: Record<string, unknown>) => Promise<
+      Array<{ documentId: string; fieldsConfig?: Array<{ name?: string }> }>
+    >;
     create: (p: Record<string, unknown>) => Promise<unknown>;
+    update: (p: Record<string, unknown>) => Promise<unknown>;
   };
 
   const existing = await docs.findMany({
@@ -27,6 +30,19 @@ async function ensureFormDefinition(
   });
 
   if (existing.length > 0) {
+    const current = existing[0];
+    const hasPhoneField =
+      Array.isArray(current.fieldsConfig) &&
+      current.fieldsConfig.some((field) => field.name === 'phone');
+    if (!hasPhoneField && current.documentId) {
+      await docs.update({
+        documentId: current.documentId,
+        status: 'published',
+        data: {
+          fieldsConfig: data.fieldsConfig,
+        },
+      });
+    }
     return;
   }
 
@@ -83,7 +99,7 @@ export async function seedContactAndLeadSystem(
       { name: 'fullName', label: 'Full Name', type: 'text', required: true, placeholder: 'Your full name' },
       { name: 'workEmail', label: 'Work Email', type: 'email', required: true, placeholder: 'you@company.com' },
       { name: 'company', label: 'Organization / Company', type: 'text', required: false, placeholder: 'Company name (optional)' },
-      { name: 'phone', label: 'Phone Number', type: 'tel', required: false, placeholder: '+91 / +1 ... (optional)' },
+      { name: 'phone', label: 'Mobile Number', type: 'tel', required: true, placeholder: 'Enter mobile number' },
       { name: 'serviceInterest', label: 'Area of Interest', type: 'service-select', required: false },
       { name: 'message', label: 'How can we help?', type: 'textarea', required: true, placeholder: 'Briefly describe your goals, systems, or questions...' },
     ],
@@ -108,6 +124,7 @@ export async function seedContactAndLeadSystem(
     fieldsConfig: [
       { name: 'fullName', label: 'Full Name', type: 'text', required: true, placeholder: 'Your full name' },
       { name: 'workEmail', label: 'Work Email', type: 'email', required: true, placeholder: 'you@company.com' },
+      { name: 'phone', label: 'Mobile Number', type: 'tel', required: true, placeholder: 'Enter mobile number' },
       { name: 'company', label: 'Organization / Company', type: 'text', required: true, placeholder: 'Company or organization name' },
       { name: 'serviceInterest', label: 'Primary Service', type: 'service-select', required: false },
       { name: 'industryInterest', label: 'Industry Context', type: 'industry-select', required: false },
@@ -137,6 +154,7 @@ export async function seedContactAndLeadSystem(
     fieldsConfig: [
       { name: 'fullName', label: 'Full Name', type: 'text', required: true, placeholder: 'Your full name' },
       { name: 'workEmail', label: 'Work Email', type: 'email', required: true, placeholder: 'you@company.com' },
+      { name: 'phone', label: 'Mobile Number', type: 'tel', required: true, placeholder: 'Enter mobile number' },
       { name: 'company', label: 'Organization', type: 'text', required: false, placeholder: 'Organization name' },
       { name: 'roleTitle', label: 'Your Role', type: 'text', required: false, placeholder: 'e.g., CTO, Engineering Manager, Operations Lead' },
       { name: 'serviceInterest', label: 'Topic / Service Area', type: 'service-select', required: false },
@@ -164,6 +182,7 @@ export async function seedContactAndLeadSystem(
     fieldsConfig: [
       { name: 'fullName', label: 'Full Name', type: 'text', required: true, placeholder: 'Your full name' },
       { name: 'workEmail', label: 'Work Email', type: 'email', required: true, placeholder: 'you@company.com' },
+      { name: 'phone', label: 'Mobile Number', type: 'tel', required: true, placeholder: 'Enter mobile number' },
       { name: 'company', label: 'Organization', type: 'text', required: true, placeholder: 'Organization name' },
       { name: 'assessmentFocus', label: 'Assessment Track', type: 'assessment-select', required: true },
       { name: 'serviceInterest', label: 'Related Service Area', type: 'service-select', required: false },

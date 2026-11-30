@@ -18,10 +18,24 @@ const BRAND_ASSETS = [
   },
   {
     folderSegments: ['seed-assets', 'brand'],
-    fileName: 'navosys-favicon.png',
-    mimetype: 'image/png',
+    fileName: 'navosys-mark.svg',
+    mimetype: 'image/svg+xml',
+    alternativeText: 'NAVOSYS brand mark',
+    caption: 'NAVOSYS standalone Dynamic N emblem for light surfaces',
+  },
+  {
+    folderSegments: ['seed-assets', 'brand'],
+    fileName: 'navosys-mark-dark.svg',
+    mimetype: 'image/svg+xml',
+    alternativeText: 'NAVOSYS brand mark',
+    caption: 'NAVOSYS standalone Dynamic N emblem (Inverted for dark surfaces)',
+  },
+  {
+    folderSegments: ['seed-assets', 'brand'],
+    fileName: 'navosys-favicon.svg',
+    mimetype: 'image/svg+xml',
     alternativeText: 'NAVOSYS icon',
-    caption: 'NAVOSYS square brand icon for favicon and touch metadata',
+    caption: 'NAVOSYS rounded-square Dynamic N app icon and favicon',
   },
 ] as const;
 
@@ -29,6 +43,8 @@ const LEGACY_LOGO_NAMES = new Set([
   'navosys-logo-light.png',
   'navosys-logo-dark.png',
 ]);
+
+const LEGACY_FAVICON_NAMES = new Set(['navosys-favicon.png']);
 
 const PUBLIC_READ_ACTIONS = [
   'api::global-setting.global-setting.find',
@@ -111,6 +127,8 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
     populate: {
       logoLight: true,
       logoDark: true,
+      brandMark: true,
+      brandMarkDark: true,
       favicon: true,
       primaryCta: true,
       secondaryCta: true,
@@ -125,23 +143,26 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
     documentId?: string;
     logoLight?: UploadedMediaRef | null;
     logoDark?: UploadedMediaRef | null;
+    brandMark?: UploadedMediaRef | null;
+    brandMarkDark?: UploadedMediaRef | null;
     favicon?: UploadedMediaRef | null;
     primaryCta?: { id?: number; label?: string; url?: string; variant?: string; isVisible?: boolean; trackingId?: string | null } | null;
     secondaryCta?: { id?: number; label?: string; url?: string; variant?: string; isVisible?: boolean; trackingId?: string | null } | null;
     conversionConfig?: Record<string, unknown> | null;
   } | null;
 
-  const [logoLight, logoDark, favicon] = await Promise.all(
-    BRAND_ASSETS.map((asset) =>
-      ensureSeedMediaAsset(strapi, {
-        folderSegments: [...asset.folderSegments],
-        fileName: asset.fileName,
-        mimetype: asset.mimetype,
-        alternativeText: asset.alternativeText,
-        caption: asset.caption,
-      })
-    )
-  );
+  const [logoLight, logoDark, brandMark, brandMarkDark, favicon] =
+    await Promise.all(
+      BRAND_ASSETS.map((asset) =>
+        ensureSeedMediaAsset(strapi, {
+          folderSegments: [...asset.folderSegments],
+          fileName: asset.fileName,
+          mimetype: asset.mimetype,
+          alternativeText: asset.alternativeText,
+          caption: asset.caption,
+        })
+      )
+    );
 
   if (existing && existing.documentId) {
     const patch: Record<string, unknown> = {};
@@ -162,7 +183,19 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
       patch.logoDark = logoDark.id;
     }
 
-    if (favicon?.id && !existing.favicon) {
+    if (brandMark?.id && !existing.brandMark) {
+      patch.brandMark = brandMark.id;
+    }
+
+    if (brandMarkDark?.id && !existing.brandMarkDark) {
+      patch.brandMarkDark = brandMarkDark.id;
+    }
+
+    if (
+      favicon?.id &&
+      (!existing.favicon ||
+        LEGACY_FAVICON_NAMES.has(existing.favicon.name ?? ''))
+    ) {
       patch.favicon = favicon.id;
     }
 
@@ -208,6 +241,8 @@ async function ensureGlobalSetting(strapi: Core.Strapi): Promise<void> {
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
       logoLight: logoLight?.id ?? null,
       logoDark: logoDark?.id ?? null,
+      brandMark: brandMark?.id ?? null,
+      brandMarkDark: brandMarkDark?.id ?? null,
       favicon: favicon?.id ?? null,
       announcement: {
         enabled: false,

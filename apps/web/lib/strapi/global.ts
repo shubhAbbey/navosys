@@ -38,6 +38,30 @@ export const DEFAULT_MASTER_LOGO_DARK: CmsMedia = {
   mime: "image/svg+xml",
 };
 
+export const DEFAULT_BRAND_MARK_LIGHT: CmsMedia = {
+  url: "/brand/navosys-mark.svg",
+  alternativeText: "NAVOSYS brand mark",
+  width: 742,
+  height: 344,
+  mime: "image/svg+xml",
+};
+
+export const DEFAULT_BRAND_MARK_DARK: CmsMedia = {
+  url: "/brand/navosys-mark-dark.svg",
+  alternativeText: "NAVOSYS brand mark",
+  width: 742,
+  height: 344,
+  mime: "image/svg+xml",
+};
+
+export const DEFAULT_FAVICON_SVG: CmsMedia = {
+  url: "/brand/navosys-favicon.svg",
+  alternativeText: "NAVOSYS icon",
+  width: 1000,
+  height: 1000,
+  mime: "image/svg+xml",
+};
+
 export const DEFAULT_CONVERSION_CONFIG: CmsConversionConfig = {
   stickyEnabled: true,
   mobileBarEnabled: true,
@@ -70,7 +94,9 @@ const FALLBACK_GLOBAL_SETTINGS: GlobalSettings = {
   siteUrl: null,
   logoLight: DEFAULT_MASTER_LOGO_LIGHT,
   logoDark: DEFAULT_MASTER_LOGO_DARK,
-  favicon: null,
+  brandMark: DEFAULT_BRAND_MARK_LIGHT,
+  brandMarkDark: DEFAULT_BRAND_MARK_DARK,
+  favicon: DEFAULT_FAVICON_SVG,
   announcement: null,
   primaryCta: {
     label: "Get a Quote",
@@ -215,7 +241,10 @@ export function normalizeGlobalSettings(
     siteUrl: raw.siteUrl ?? null,
     logoLight: normalizeMedia(raw.logoLight) ?? DEFAULT_MASTER_LOGO_LIGHT,
     logoDark: normalizeMedia(raw.logoDark) ?? DEFAULT_MASTER_LOGO_DARK,
-    favicon: normalizeMedia(raw.favicon),
+    brandMark: normalizeMedia(raw.brandMark) ?? DEFAULT_BRAND_MARK_LIGHT,
+    brandMarkDark:
+      normalizeMedia(raw.brandMarkDark) ?? DEFAULT_BRAND_MARK_DARK,
+    favicon: normalizeMedia(raw.favicon) ?? DEFAULT_FAVICON_SVG,
     announcement: raw.announcement ?? null,
     primaryCta: raw.primaryCta ?? FALLBACK_GLOBAL_SETTINGS.primaryCta,
     secondaryCta: raw.secondaryCta ?? FALLBACK_GLOBAL_SETTINGS.secondaryCta,
@@ -239,7 +268,7 @@ export function normalizeGlobalSettings(
 }
 
 const GLOBAL_SETTING_QUERY =
-  "/api/global-setting?populate[logoLight]=true&populate[logoDark]=true&populate[favicon]=true&populate[announcement]=true&populate[primaryCta]=true&populate[secondaryCta]=true&populate[socialLinks]=true&populate[legalLinks]=true&populate[conversionConfig][populate][primaryCta]=true&populate[conversionConfig][populate][secondaryCta]=true";
+  "/api/global-setting?populate[logoLight]=true&populate[logoDark]=true&populate[brandMark]=true&populate[brandMarkDark]=true&populate[favicon]=true&populate[announcement]=true&populate[primaryCta]=true&populate[secondaryCta]=true&populate[socialLinks]=true&populate[legalLinks]=true&populate[conversionConfig][populate][primaryCta]=true&populate[conversionConfig][populate][secondaryCta]=true";
 
 const NAVIGATION_MENUS_QUERY =
   "/api/navigation-menus?populate[items][populate]=children&populate[footerColumns][populate]=links";

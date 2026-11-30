@@ -1,10 +1,12 @@
 import type { CmsFormFieldConfig, LeadFormKind } from "@/types/cms";
+import { normalizeCountryCode, normalizePhoneNumber } from "./phone";
 
 export interface RawLeadPayload {
   formKind?: unknown;
   fullName?: unknown;
   workEmail?: unknown;
   company?: unknown;
+  countryCode?: unknown;
   phone?: unknown;
   roleTitle?: unknown;
   serviceInterest?: unknown;
@@ -32,6 +34,7 @@ export interface ValidatedLeadData {
   fullName: string;
   workEmail: string;
   company: string;
+  countryCode: string;
   phone: string;
   roleTitle: string;
   serviceInterest: string;
@@ -172,7 +175,15 @@ export function validateLeadSubmission(
   const fullName = sanitizeLeadText(raw.fullName, 120);
   const workEmail = sanitizeLeadText(raw.workEmail, 160).toLowerCase();
   const company = sanitizeLeadText(raw.company, 160);
-  const phone = sanitizeLeadText(raw.phone, 40);
+  const countryCode = normalizeCountryCode(raw.countryCode);
+  const rawPhone = sanitizeLeadText(raw.phone, 40);
+  let phone = rawPhone;
+  if (rawPhone) {
+    const normalizedPhone = normalizePhoneNumber(countryCode, rawPhone);
+    if (normalizedPhone.ok) {
+      phone = normalizedPhone.e164;
+    }
+  }
   const roleTitle = sanitizeLeadText(raw.roleTitle, 100);
   const serviceInterest = sanitizeLeadText(raw.serviceInterest, 120);
   const industryInterest = sanitizeLeadText(raw.industryInterest, 120);
@@ -204,6 +215,12 @@ export function validateLeadSubmission(
   }
   if (!EMAIL_REGEX.test(workEmail)) {
     errors.workEmail = "Please enter a valid work email address.";
+  }
+  if (rawPhone) {
+    const phoneCheck = normalizePhoneNumber(countryCode, rawPhone);
+    if (!phoneCheck.ok) {
+      errors.phone = phoneCheck.error;
+    }
   }
   if (message.length < 10) {
     errors.message = "Please enter at least 10 characters describing your inquiry.";
@@ -256,6 +273,7 @@ export function validateLeadSubmission(
       fullName,
       workEmail,
       company,
+      countryCode,
       phone,
       roleTitle,
       serviceInterest,

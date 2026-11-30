@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { draftMode } from "next/headers";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -357,9 +358,19 @@ export default async function CmsCatchAllPage({
           >
             <Container size="narrow">
               <Card surface="white">
-                <Badge variant="teal">
-                  Phase 08 — Dynamic Services Ready
-                </Badge>
+                <div className="flex items-center justify-between gap-3">
+                  <Badge variant="teal">
+                    Phase 08 — Dynamic Services Ready
+                  </Badge>
+                  <Image
+                    src="/brand/navosys-mark.svg"
+                    alt="NAVOSYS mark"
+                    width={742}
+                    height={344}
+                    unoptimized
+                    className="h-5 w-auto shrink-0"
+                  />
+                </div>
                 <Heading as="h1" id="foundation-heading" className="mt-4">
                   NAVOSYS Web Workspace Initialized
                 </Heading>

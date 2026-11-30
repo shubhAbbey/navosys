@@ -7,7 +7,10 @@ import {
   MapPinIcon,
 } from "@/components/ui";
 import { isLocalMediaUrl } from "@/lib/strapi/client";
-import { DEFAULT_MASTER_LOGO_DARK } from "@/lib/strapi/global";
+import {
+  DEFAULT_BRAND_MARK_DARK,
+  DEFAULT_MASTER_LOGO_DARK,
+} from "@/lib/strapi/global";
 import type { CmsLink, SiteLayoutData } from "@/types/cms";
 
 export interface FooterProps {
@@ -43,6 +46,7 @@ function FooterNavLink({ link }: { link: CmsLink }) {
  */
 export function Footer({ layout }: FooterProps) {
   const { global, footerColumns } = layout;
+  const brandMarkDark = global.brandMarkDark ?? DEFAULT_BRAND_MARK_DARK;
   const logo = global.logoDark ?? DEFAULT_MASTER_LOGO_DARK;
 
   return (
@@ -160,7 +164,18 @@ export function Footer({ layout }: FooterProps) {
 
         {/* Bottom Copyright & Legal Links */}
         <div className="mt-12 flex flex-col gap-4 border-t border-[#38506B] pt-7 text-xs text-mist sm:flex-row sm:items-center sm:justify-between">
-          <p>{global.copyrightText}</p>
+          <div className="flex items-center gap-2.5">
+            <Image
+              src={brandMarkDark.url}
+              alt=""
+              aria-hidden="true"
+              width={brandMarkDark.width ?? 742}
+              height={brandMarkDark.height ?? 344}
+              unoptimized={isLocalMediaUrl(brandMarkDark.url)}
+              className="h-3.5 w-auto shrink-0 opacity-85"
+            />
+            <p>{global.copyrightText}</p>
+          </div>
           {global.legalLinks.length > 0 ? (
             <nav aria-label="Legal navigation">
               <ul className="flex flex-wrap gap-x-6 gap-y-2">

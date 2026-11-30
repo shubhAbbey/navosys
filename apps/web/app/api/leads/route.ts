@@ -6,8 +6,10 @@ import { getFormDefinition } from "@/lib/strapi/forms";
 import {
   checkLeadRateLimit,
   type RawLeadPayload,
+  sanitizeLeadText,
   validateLeadSubmission,
 } from "@/lib/validation/leads";
+import { verifyOtpChallenge } from "@/lib/validation/otp";
 import type { LeadFormKind } from "@/types/cms";
 
 function buildLeadCode(): string {
@@ -42,9 +44,14 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  let body: RawLeadPayload;
+  let body: RawLeadPayload & {
+    otpToken?: unknown;
+    otpCode?: unknown;
+    unverifiedLeadDocumentId?: unknown;
+    unverifiedLeadCode?: unknown;
+  };
   try {
-    body = (await request.json()) as RawLeadPayload;
+    body = (await request.json()) as typeof body;
   } catch {
     return NextResponse.json(
       { ok: false, message: "Invalid JSON payload." },
@@ -72,6 +79,32 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const submittedOtpCode = sanitizeLeadText(body.otpCode, 12);
+  let verificationStatus: "verified" | "unverified" = "unverified";
+  let verifiedAt: string | null = null;
+
+  if (submittedOtpCode.length > 0) {
+    const otpVerification = verifyOtpChallenge({
+      otpToken: body.otpToken,
+      otpCode: submittedOtpCode,
+      phone: validation.data.phone,
+      email: validation.data.workEmail,
+      formKind: validation.data.formKind,
+    });
+    if (!otpVerification.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: otpVerification.error,
+          errors: { otpCode: otpVerification.error },
+        },
+        { status: 400 }
+      );
+    }
+    verificationStatus = "verified";
+    verifiedAt = new Date().toISOString();
+  }
+
   const token = process.env.STRAPI_API_TOKEN?.trim();
   if (!token) {
     return NextResponse.json(
@@ -84,55 +117,88 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const leadCode = buildLeadCode();
+  const existingLeadDocId = sanitizeLeadText(body.unverifiedLeadDocumentId, 64);
+  const existingLeadCode = sanitizeLeadText(body.unverifiedLeadCode, 40);
+  const leadCode = existingLeadCode || buildLeadCode();
   const submittedAt = new Date().toISOString();
   const notificationStatus = await sendLeadNotification({
     leadCode,
     lead: validation.data,
+    verificationStatus,
   });
 
-  const strapiUrl = `${getStrapiBaseUrl()}/api/leads`;
+  const strapiBase = getStrapiBaseUrl();
+  const leadPayload = {
+    leadCode,
+    formKind: validation.data.formKind,
+    status: "new",
+    verificationStatus,
+    ...(verifiedAt ? { verifiedAt } : {}),
+    fullName: validation.data.fullName,
+    workEmail: validation.data.workEmail,
+    company: validation.data.company || null,
+    countryCode: validation.data.countryCode || null,
+    phone: validation.data.phone || null,
+    roleTitle: validation.data.roleTitle || null,
+    serviceInterest: validation.data.serviceInterest || null,
+    industryInterest: validation.data.industryInterest || null,
+    assessmentFocus: validation.data.assessmentFocus || null,
+    budgetRange: validation.data.budgetRange || null,
+    timeline: validation.data.timeline || null,
+    preferredDate: validation.data.preferredDate || null,
+    message: validation.data.message,
+    consentAccepted: validation.data.consentAccepted,
+    consentTextSnapshot:
+      validation.data.consentTextSnapshot || formDef.privacyConsentText,
+    sourcePath: validation.data.sourcePath,
+    referrer: validation.data.referrer || null,
+    utmSource: validation.data.utmSource || null,
+    utmMedium: validation.data.utmMedium || null,
+    utmCampaign: validation.data.utmCampaign || null,
+    utmTerm: validation.data.utmTerm || null,
+    utmContent: validation.data.utmContent || null,
+    crmSyncStatus: "pending",
+    notificationStatus,
+    submittedAt,
+  };
+
   try {
-    const strapiResponse = await fetch(strapiUrl, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        data: {
-          leadCode,
-          formKind: validation.data.formKind,
-          status: "new",
-          fullName: validation.data.fullName,
-          workEmail: validation.data.workEmail,
-          company: validation.data.company || null,
-          phone: validation.data.phone || null,
-          roleTitle: validation.data.roleTitle || null,
-          serviceInterest: validation.data.serviceInterest || null,
-          industryInterest: validation.data.industryInterest || null,
-          assessmentFocus: validation.data.assessmentFocus || null,
-          budgetRange: validation.data.budgetRange || null,
-          timeline: validation.data.timeline || null,
-          preferredDate: validation.data.preferredDate || null,
-          message: validation.data.message,
-          consentAccepted: validation.data.consentAccepted,
-          consentTextSnapshot:
-            validation.data.consentTextSnapshot || formDef.privacyConsentText,
-          sourcePath: validation.data.sourcePath,
-          referrer: validation.data.referrer || null,
-          utmSource: validation.data.utmSource || null,
-          utmMedium: validation.data.utmMedium || null,
-          utmCampaign: validation.data.utmCampaign || null,
-          utmTerm: validation.data.utmTerm || null,
-          utmContent: validation.data.utmContent || null,
-          crmSyncStatus: "pending",
-          notificationStatus,
-          submittedAt,
+    let strapiResponse: Response;
+    if (existingLeadDocId && /^[a-z0-9-]+$/i.test(existingLeadDocId)) {
+      strapiResponse = await fetch(
+        `${strapiBase}/api/leads/${encodeURIComponent(existingLeadDocId)}`,
+        {
+          method: "PUT",
+          headers: {
+            "content-type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ data: leadPayload }),
+          cache: "no-store",
+        }
+      );
+      if (strapiResponse.status === 404) {
+        strapiResponse = await fetch(`${strapiBase}/api/leads`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ data: leadPayload }),
+          cache: "no-store",
+        });
+      }
+    } else {
+      strapiResponse = await fetch(`${strapiBase}/api/leads`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      }),
-      cache: "no-store",
-    });
+        body: JSON.stringify({ data: leadPayload }),
+        cache: "no-store",
+      });
+    }
 
     if (!strapiResponse.ok) {
       return NextResponse.json(
@@ -150,6 +216,7 @@ export async function POST(request: Request): Promise<Response> {
         ok: true,
         leadCode,
         formKind: validation.data.formKind,
+        verificationStatus,
         heading: formDef.successHeading,
         message: formDef.successBody,
       },

@@ -25,9 +25,17 @@
       "required": true
     },
     "fullName": { "type": "string", "required": true },
-    "workEmail": { "type": "email", "required": true },
+    "workEmail": { "type": "email", "required": false },
     "company": { "type": "string" },
+    "countryCode": { "type": "string" },
     "phone": { "type": "string" },
+    "verificationStatus": {
+      "type": "enumeration",
+      "enum": ["unverified", "verified"],
+      "default": "unverified",
+      "required": true
+    },
+    "verifiedAt": { "type": "datetime" },
     "roleTitle": { "type": "string" },
     "serviceInterest": { "type": "string" },
     "industryInterest": { "type": "string" },

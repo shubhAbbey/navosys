@@ -7,7 +7,7 @@ import "../styles/globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const layout = await getGlobalLayoutData();
-  const faviconUrl = layout.global.favicon?.url;
+  const faviconUrl = layout.global.favicon?.url || "/brand/navosys-favicon.svg";
   const siteBaseUrl = getSiteBaseUrl(layout.global);
   const title = layout.global.defaultSeoTitle || "NAVOSYS — Enterprise Technology Services";
   const description =
@@ -36,14 +36,11 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
     },
-    ...(faviconUrl
-      ? {
-          icons: {
-            icon: faviconUrl,
-            apple: faviconUrl,
-          },
-        }
-      : {}),
+    icons: {
+      icon: [{ url: faviconUrl, type: "image/svg+xml" }],
+      apple: "/brand/navosys-favicon.svg",
+      shortcut: faviconUrl,
+    },
   };
 }
 
@@ -70,6 +67,7 @@ export default async function RootLayout({
           config={layout.global.conversionConfig}
           fallbackPrimaryCta={layout.global.primaryCta}
           fallbackSecondaryCta={layout.global.secondaryCta}
+          brandMark={layout.global.brandMark}
         />
         <WebVitalsAndCtaTracker />
       </body>

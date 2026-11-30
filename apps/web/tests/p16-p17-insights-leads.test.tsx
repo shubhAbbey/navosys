@@ -241,6 +241,8 @@ describe("P17 Lead Validation, Safe Prefill, Rate Limiting & Restricted Submissi
           formKind: "quote",
           fullName: "Rohan Verma",
           workEmail: "rohan@company.in",
+          countryCode: "+91",
+          phone: "9876543210",
           company: "Verma Logistics",
           serviceInterest: "cloud-migration",
           message: "Looking for an estimate on staged cloud migration.",

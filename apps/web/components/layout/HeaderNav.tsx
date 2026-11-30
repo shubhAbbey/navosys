@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -12,12 +13,14 @@ import {
   PlusIcon,
 } from "@/components/ui";
 import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
-import type { CmsCta, CmsNavItem } from "@/types/cms";
+import type { CmsCta, CmsMedia, CmsNavItem } from "@/types/cms";
 
 export interface HeaderNavProps {
   items: CmsNavItem[];
   primaryCta: CmsCta | null;
   secondaryCta: CmsCta | null;
+  brandMark?: CmsMedia | null;
+  siteName?: string;
 }
 
 function isNavItemActive(pathname: string | null, item: CmsNavItem): boolean {
@@ -88,7 +91,10 @@ export function HeaderNav({
   items,
   primaryCta,
   secondaryCta,
+  brandMark,
+  siteName = "NAVOSYS",
 }: HeaderNavProps) {
+  const markUrl = brandMark?.url || "/brand/navosys-mark.svg";
   const pathname = usePathname();
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -266,6 +272,24 @@ export function HeaderNav({
             aria-label="Mobile navigation"
             className="mx-auto max-w-7xl space-y-2 px-4 py-5 sm:px-6"
           >
+            <div className="mb-3 flex items-center justify-between border-b border-border/70 pb-3">
+              <div className="inline-flex items-center gap-2.5">
+                <Image
+                  src={markUrl}
+                  alt={brandMark?.alternativeText || `${siteName} mark`}
+                  width={brandMark?.width ?? 742}
+                  height={brandMark?.height ?? 344}
+                  unoptimized
+                  className="h-5 w-auto shrink-0"
+                />
+                <span className="text-xs font-semibold tracking-[0.12em] text-navy uppercase">
+                  {siteName}
+                </span>
+              </div>
+              <span className="text-[11px] font-medium text-navy-muted">
+                Navigation
+              </span>
+            </div>
             <ul className="space-y-1">
               {items.map((item) => {
                 const hasChildren = item.children.length > 0;

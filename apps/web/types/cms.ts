@@ -104,6 +104,8 @@ export interface GlobalSettings {
   siteUrl: string | null;
   logoLight: CmsMedia | null;
   logoDark: CmsMedia | null;
+  brandMark?: CmsMedia | null;
+  brandMarkDark?: CmsMedia | null;
   favicon: CmsMedia | null;
   announcement: CmsAnnouncement | null;
   primaryCta: CmsCta | null;

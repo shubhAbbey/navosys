@@ -42,6 +42,8 @@ export function Header({ layout }: HeaderProps) {
           items={headerNav}
           primaryCta={global.primaryCta}
           secondaryCta={global.secondaryCta}
+          brandMark={global.brandMark}
+          siteName={global.siteName}
         />
       </div>
     </header>

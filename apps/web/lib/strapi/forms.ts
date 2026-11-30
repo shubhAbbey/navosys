@@ -24,7 +24,7 @@ const DEFAULT_FORM_DEFINITIONS: Record<LeadFormKind, CmsFormDefinition> = {
       { name: "fullName", label: "Full Name", type: "text", required: true },
       { name: "workEmail", label: "Work Email", type: "email", required: true },
       { name: "company", label: "Organization", type: "text", required: false },
-      { name: "phone", label: "Phone Number", type: "tel", required: false },
+      { name: "phone", label: "Mobile Number", type: "tel", required: true, placeholder: "Enter mobile number" },
       { name: "serviceInterest", label: "Area of Interest", type: "service-select", required: false },
       { name: "message", label: "How can we help?", type: "textarea", required: true },
     ],
@@ -46,6 +46,7 @@ const DEFAULT_FORM_DEFINITIONS: Record<LeadFormKind, CmsFormDefinition> = {
     fieldsConfig: [
       { name: "fullName", label: "Full Name", type: "text", required: true },
       { name: "workEmail", label: "Work Email", type: "email", required: true },
+      { name: "phone", label: "Mobile Number", type: "tel", required: true, placeholder: "Enter mobile number" },
       { name: "company", label: "Organization", type: "text", required: true },
       { name: "serviceInterest", label: "Primary Service", type: "service-select", required: false },
       { name: "industryInterest", label: "Industry Context", type: "industry-select", required: false },
@@ -74,6 +75,7 @@ const DEFAULT_FORM_DEFINITIONS: Record<LeadFormKind, CmsFormDefinition> = {
     fieldsConfig: [
       { name: "fullName", label: "Full Name", type: "text", required: true },
       { name: "workEmail", label: "Work Email", type: "email", required: true },
+      { name: "phone", label: "Mobile Number", type: "tel", required: true, placeholder: "Enter mobile number" },
       { name: "company", label: "Organization", type: "text", required: false },
       { name: "roleTitle", label: "Your Role", type: "text", required: false },
       { name: "serviceInterest", label: "Topic / Service Area", type: "service-select", required: false },
@@ -98,6 +100,7 @@ const DEFAULT_FORM_DEFINITIONS: Record<LeadFormKind, CmsFormDefinition> = {
     fieldsConfig: [
       { name: "fullName", label: "Full Name", type: "text", required: true },
       { name: "workEmail", label: "Work Email", type: "email", required: true },
+      { name: "phone", label: "Mobile Number", type: "tel", required: true, placeholder: "Enter mobile number" },
       { name: "company", label: "Organization", type: "text", required: true },
       { name: "assessmentFocus", label: "Assessment Track", type: "assessment-select", required: true },
       { name: "serviceInterest", label: "Related Service Area", type: "service-select", required: false },
@@ -134,9 +137,31 @@ export async function getFormDefinition(
     return DEFAULT_FORM_DEFINITIONS[formKind];
   }
 
+  const hasPhone = match.fieldsConfig.some((field) => field.name === "phone");
+  const fieldsConfig = hasPhone
+    ? match.fieldsConfig
+    : (() => {
+        const next = [...match.fieldsConfig];
+        const phoneField = {
+          name: "phone",
+          label: "Mobile Number",
+          type: "tel" as const,
+          required: true,
+          placeholder: "Enter mobile number",
+        };
+        const emailIdx = next.findIndex((f) => f.name === "workEmail");
+        if (emailIdx >= 0) {
+          next.splice(emailIdx + 1, 0, phoneField);
+        } else {
+          next.push(phoneField);
+        }
+        return next;
+      })();
+
   return {
     ...DEFAULT_FORM_DEFINITIONS[formKind],
     ...match,
+    fieldsConfig,
   };
 }
 

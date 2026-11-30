@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   Alert,
+  Badge,
   Button,
   Card,
   Container,
@@ -21,6 +22,10 @@ import {
   Select,
   Textarea,
 } from "@/components/ui/FormField";
+import {
+  COUNTRY_CODE_OPTIONS,
+  normalizePhoneNumber,
+} from "@/lib/validation/phone";
 import type {
   CmsFormDefinition,
   CmsFormFieldConfig,
@@ -46,6 +51,8 @@ export interface LeadCaptureFormProps {
     utmContent?: string;
   };
   sourcePath: string;
+  /** Delay before an incomplete OTP request is automatically recorded as an unverified lead (defaults to 60s). */
+  unverifiedTimeoutMs?: number;
 }
 
 export function LeadCaptureForm({
@@ -55,11 +62,17 @@ export function LeadCaptureForm({
   global,
   prefill,
   sourcePath,
+  unverifiedTimeoutMs = 60000,
 }: LeadCaptureFormProps) {
+  const hasPhoneOtpFlow = definition.fieldsConfig.some(
+    (field) => field.name === "phone" || field.type === "tel"
+  );
+
   const [values, setValues] = useState<Record<string, string>>(() => ({
     fullName: "",
     workEmail: "",
     company: "",
+    countryCode: "+91",
     phone: "",
     roleTitle: "",
     serviceInterest: prefill.service || "",
@@ -84,7 +97,36 @@ export function LeadCaptureForm({
     leadCode: string;
     heading: string;
     message: string;
+    verificationStatus: "verified" | "unverified";
   } | null>(null);
+
+  const [otpToken, setOtpToken] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpInfo, setOtpInfo] = useState<string | null>(null);
+
+  const unverifiedLeadRef = useRef<{
+    documentId: string | null;
+    leadCode: string;
+  } | null>(null);
+  const submittingRef = useRef(false);
+  const confirmationRef = useRef(confirmation);
+  confirmationRef.current = confirmation;
+
+  const latestPayloadRef = useRef({
+    values,
+    consentAccepted,
+    otpToken,
+    otpCode,
+    referrer,
+  });
+  latestPayloadRef.current = {
+    values,
+    consentAccepted,
+    otpToken,
+    otpCode,
+    referrer,
+  };
 
   useEffect(() => {
     if (typeof document !== "undefined" && document.referrer) {
@@ -92,8 +134,113 @@ export function LeadCaptureForm({
     }
   }, []);
 
+  useEffect(() => {
+    if (!otpToken || confirmation) {
+      return;
+    }
+
+    const buildPartialBody = () => {
+      const snap = latestPayloadRef.current;
+      return JSON.stringify({
+        formKind: definition.formKind,
+        ...snap.values,
+        consentAccepted: snap.consentAccepted,
+        consentTextSnapshot: definition.privacyConsentText,
+        otpToken: snap.otpToken,
+        sourcePath,
+        referrer: snap.referrer,
+        utmSource: prefill.utmSource || "",
+        utmMedium: prefill.utmMedium || "",
+        utmCampaign: prefill.utmCampaign || "",
+        utmTerm: prefill.utmTerm || "",
+        utmContent: prefill.utmContent || "",
+      });
+    };
+
+    const timer = window.setTimeout(async () => {
+      const snap = latestPayloadRef.current;
+      if (
+        confirmationRef.current ||
+        submittingRef.current ||
+        unverifiedLeadRef.current ||
+        snap.otpCode.trim().length > 0 ||
+        !snap.otpToken
+      ) {
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/leads/unverified", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: buildPartialBody(),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            ok?: boolean;
+            leadCode?: string;
+            documentId?: string | null;
+          };
+          if (data.ok && data.leadCode) {
+            unverifiedLeadRef.current = {
+              documentId: data.documentId ?? null,
+              leadCode: data.leadCode,
+            };
+          }
+        }
+      } catch {
+        // Silent background capture fallback
+      }
+    }, unverifiedTimeoutMs);
+
+    const handlePageHide = () => {
+      const snap = latestPayloadRef.current;
+      if (
+        confirmationRef.current ||
+        submittingRef.current ||
+        unverifiedLeadRef.current ||
+        snap.otpCode.trim().length > 0 ||
+        !snap.otpToken ||
+        typeof navigator === "undefined" ||
+        typeof navigator.sendBeacon !== "function"
+      ) {
+        return;
+      }
+      const blob = new Blob([buildPartialBody()], {
+        type: "application/json",
+      });
+      navigator.sendBeacon("/api/leads/unverified", blob);
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [
+    confirmation,
+    definition.formKind,
+    definition.privacyConsentText,
+    otpToken,
+    prefill.utmCampaign,
+    prefill.utmContent,
+    prefill.utmMedium,
+    prefill.utmSource,
+    prefill.utmTerm,
+    sourcePath,
+    unverifiedTimeoutMs,
+  ]);
+
   const updateField = (name: string, nextValue: string) => {
     setValues((prev) => ({ ...prev, [name]: nextValue }));
+    if (name === "phone" || name === "countryCode" || name === "workEmail") {
+      if (otpToken) {
+        setOtpToken(null);
+        setOtpCode("");
+        setOtpInfo(null);
+      }
+      unverifiedLeadRef.current = null;
+    }
     if (errors[name]) {
       setErrors((prev) => {
         const clone = { ...prev };
@@ -103,25 +250,108 @@ export function LeadCaptureForm({
     }
   };
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitError(null);
-
+  function validateClientFields(): Record<string, string> {
     const clientErrors: Record<string, string> = {};
     for (const field of definition.fieldsConfig) {
       if (field.required && !values[field.name]?.trim()) {
         clientErrors[field.name] = `${field.label} is required.`;
       }
     }
+    if (hasPhoneOtpFlow || values.phone?.trim()) {
+      const phoneCheck = normalizePhoneNumber(values.countryCode, values.phone);
+      if (!phoneCheck.ok) {
+        clientErrors.phone = phoneCheck.error;
+      }
+    }
     if (!consentAccepted) {
       clientErrors.consentAccepted = "Please confirm consent before submitting.";
     }
+    return clientErrors;
+  }
+
+  async function requestOtpStep() {
+    const clientErrors = validateClientFields();
+    if (Object.keys(clientErrors).length > 0) {
+      setErrors(clientErrors);
+      setSubmitError("Please complete all required fields before requesting an OTP.");
+      return;
+    }
+
+    const phoneCheck = normalizePhoneNumber(values.countryCode, values.phone);
+    if (!phoneCheck.ok) {
+      setErrors((prev) => ({ ...prev, phone: phoneCheck.error }));
+      return;
+    }
+
+    setOtpSending(true);
+    try {
+      const response = await fetch("/api/leads/otp/send", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          formKind: definition.formKind,
+          countryCode: values.countryCode,
+          phone: values.phone,
+          workEmail: values.workEmail,
+          fullName: values.fullName,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        otpToken?: string;
+        maskedTarget?: string;
+        deliveryChannel?: "email" | "sms";
+        message?: string;
+        errors?: Record<string, string>;
+      };
+
+      if (!response.ok || !payload.ok || !payload.otpToken) {
+        if (payload.errors) {
+          setErrors((prev) => ({ ...prev, ...payload.errors }));
+        }
+        setSubmitError(
+          payload.message || "Unable to send verification OTP right now."
+        );
+        return;
+      }
+
+      unverifiedLeadRef.current = null;
+      setOtpToken(payload.otpToken);
+      setOtpCode("");
+      setOtpInfo(
+        payload.deliveryChannel === "sms"
+          ? `Verification OTP sent to ${payload.maskedTarget || phoneCheck.e164}.`
+          : `Verification OTP sent to ${payload.maskedTarget || "your work email"} to verify ${phoneCheck.e164}.`
+      );
+    } catch {
+      setSubmitError("Network error while sending OTP. Please retry.");
+    } finally {
+      setOtpSending(false);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitError(null);
+
+    if (hasPhoneOtpFlow && !otpToken) {
+      await requestOtpStep();
+      return;
+    }
+
+    const clientErrors = validateClientFields();
+    if (hasPhoneOtpFlow && otpCode.trim().length < 6) {
+      clientErrors.otpCode = "Please enter the 6-digit OTP to submit.";
+    }
+
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       setSubmitError("Please complete all required fields before submitting.");
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const response = await fetch("/api/leads", {
@@ -130,6 +360,11 @@ export function LeadCaptureForm({
         body: JSON.stringify({
           formKind: definition.formKind,
           ...values,
+          otpToken,
+          otpCode: otpCode.trim(),
+          unverifiedLeadDocumentId:
+            unverifiedLeadRef.current?.documentId ?? undefined,
+          unverifiedLeadCode: unverifiedLeadRef.current?.leadCode ?? undefined,
           consentAccepted,
           consentTextSnapshot: definition.privacyConsentText,
           startedAt,
@@ -146,6 +381,7 @@ export function LeadCaptureForm({
       const payload = (await response.json()) as {
         ok?: boolean;
         leadCode?: string;
+        verificationStatus?: "verified" | "unverified";
         heading?: string;
         message?: string;
         errors?: Record<string, string>;
@@ -165,12 +401,14 @@ export function LeadCaptureForm({
         leadCode: payload.leadCode || "RECORDED",
         heading: payload.heading || definition.successHeading,
         message: payload.message || definition.successBody,
+        verificationStatus: payload.verificationStatus ?? "unverified",
       });
     } catch {
       setSubmitError(
         "Network error while submitting your request. Please retry or email us directly."
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -179,6 +417,55 @@ export function LeadCaptureForm({
     const id = `lead-${definition.formKind}-${field.name}`;
     const value = values[field.name] ?? "";
     const hasError = Boolean(errors[field.name]);
+
+    if (field.name === "phone" || field.type === "tel") {
+      return (
+        <div className="space-y-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Select
+              id={`lead-${definition.formKind}-countryCode`}
+              name="countryCode"
+              aria-label="Country code"
+              value={values.countryCode}
+              onChange={(e) => updateField("countryCode", e.target.value)}
+              className="shrink-0 sm:w-44"
+            >
+              {COUNTRY_CODE_OPTIONS.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+
+            <Input
+              id={id}
+              name={field.name}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              required={field.required}
+              placeholder={field.placeholder || "Enter mobile number"}
+              value={value}
+              hasError={hasError}
+              onChange={(e) => updateField(field.name, e.target.value)}
+              className="flex-1"
+            />
+          </div>
+
+          {otpInfo ? (
+            <p className="text-xs font-medium text-teal-deep" role="status">
+              {otpInfo}
+            </p>
+          ) : (
+            <p className="text-xs text-navy-muted">
+              Select your country code and enter your mobile number. Clicking{" "}
+              <strong className="font-semibold text-navy">Get OTP</strong> below
+              will send a 6-digit verification code.
+            </p>
+          )}
+        </div>
+      );
+    }
 
     if (field.type === "textarea") {
       return (
@@ -311,6 +598,17 @@ export function LeadCaptureForm({
     );
   }
 
+  const isOtpReadyToVerifySubmit = !hasPhoneOtpFlow || !otpToken || otpCode.trim().length === 6;
+  const primaryButtonDisabled =
+    otpSending || submitting || (hasPhoneOtpFlow && Boolean(otpToken) && !isOtpReadyToVerifySubmit);
+  const primaryButtonLabel = otpSending
+    ? "Sending OTP..."
+    : submitting
+      ? "Submitting..."
+      : hasPhoneOtpFlow && !otpToken
+        ? "Get OTP"
+        : definition.submitLabel;
+
   return (
     <Section surface="sand" spacing="default" aria-labelledby="lead-form-heading">
       <Container size="wide">
@@ -334,6 +632,19 @@ export function LeadCaptureForm({
               {confirmation ? (
                 <div className="mt-6 space-y-4">
                   <Alert variant="success" title={confirmation.heading}>
+                    <div className="mb-2">
+                      <Badge
+                        variant={
+                          confirmation.verificationStatus === "verified"
+                            ? "teal"
+                            : "neutral"
+                        }
+                      >
+                        {confirmation.verificationStatus === "verified"
+                          ? "Verified Lead"
+                          : "Unverified Lead"}
+                      </Badge>
+                    </div>
                     <p>{confirmation.message}</p>
                     <p className="mt-2 font-mono text-xs">
                       Reference ID: {confirmation.leadCode}
@@ -386,6 +697,8 @@ export function LeadCaptureForm({
                     {definition.fieldsConfig.map((field) => {
                       const isFullSpan =
                         field.type === "textarea" ||
+                        field.name === "phone" ||
+                        field.type === "tel" ||
                         field.name === "assessmentFocus";
                       return (
                         <div
@@ -429,14 +742,51 @@ export function LeadCaptureForm({
                     ) : null}
                   </div>
 
+                  {hasPhoneOtpFlow && otpToken ? (
+                    <div className="rounded-lg border border-border bg-canvas/80 p-4">
+                      <FormField
+                        id={`lead-${definition.formKind}-otpCode`}
+                        label="Verification OTP"
+                        required
+                        hint="Enter the 6-digit OTP sent to your email to enable submission as a Verified Lead. Editing email or mobile resets OTP."
+                        error={errors.otpCode}
+                      >
+                        <Input
+                          id={`lead-${definition.formKind}-otpCode`}
+                          name="otpCode"
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          autoComplete="one-time-code"
+                          placeholder="Enter 6-digit OTP"
+                          value={otpCode}
+                          hasError={Boolean(errors.otpCode)}
+                          onChange={(e) => {
+                            const digits = e.target.value
+                              .replace(/[^\d]/g, "")
+                              .slice(0, 6);
+                            setOtpCode(digits);
+                            if (errors.otpCode) {
+                              setErrors((prev) => {
+                                const clone = { ...prev };
+                                delete clone.otpCode;
+                                return clone;
+                              });
+                            }
+                          }}
+                        />
+                      </FormField>
+                    </div>
+                  ) : null}
+
                   <div className="pt-2">
                     <Button
                       type="submit"
                       variant="primary"
                       size="lg"
-                      disabled={submitting}
+                      disabled={primaryButtonDisabled}
                     >
-                      {submitting ? "Submitting..." : definition.submitLabel}
+                      {primaryButtonLabel}
                     </Button>
                   </div>
                 </form>

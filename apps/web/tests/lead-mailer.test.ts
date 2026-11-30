@@ -8,6 +8,7 @@ const SAMPLE_LEAD: ValidatedLeadData = {
   fullName: "Shubham Abbey",
   workEmail: "shubham.abbey@gmail.com",
   company: "AG Groups",
+  countryCode: "+91",
   phone: "",
   roleTitle: "",
   serviceInterest: "ai-and-automation",

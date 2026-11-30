@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CheckIcon, Container, Heading, Section, Text } from "@/components/ui";
 import type {
   HeroSectionData,
@@ -17,7 +18,17 @@ function HeroVisualPlaceholder() {
       className="rounded-2xl border border-border bg-surface p-5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-6"
     >
       <div className="flex items-center justify-between border-b border-border pb-3 text-xs text-navy-muted">
-        <span className="font-medium text-navy">Systems Architecture</span>
+        <div className="flex items-center gap-2">
+          <Image
+            src="/brand/navosys-mark.svg"
+            alt=""
+            width={742}
+            height={344}
+            unoptimized
+            className="h-4 w-auto shrink-0"
+          />
+          <span className="font-medium text-navy">Systems Architecture</span>
+        </div>
         <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-medium text-navy">
           Cloud · AI · Data
         </span>
