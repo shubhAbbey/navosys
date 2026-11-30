@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon, Badge, Card, Container, Heading, Section, Text } from "@/components/ui";
+import { ArrowRightIcon, Badge, Card, Container, Heading, LazySection, Section, Text } from "@/components/ui";
 import { CmsMediaImage } from "@/components/sections/section-utils";
 import type { CmsIndustrySummary } from "@/types/cms";
 
@@ -9,11 +9,12 @@ export interface IndustriesCatalogProps {
 
 export function IndustriesCatalog({ industries }: IndustriesCatalogProps) {
   return (
-    <Section
-      surface="sand"
-      spacing="default"
-      aria-labelledby="industries-catalog-heading"
-    >
+    <LazySection>
+      <Section
+        surface="sand"
+        spacing="default"
+        aria-labelledby="industries-catalog-heading"
+      >
       <Container size="wide">
         <Text variant="eyebrow" className="text-navy">
           Industries We Architect For
@@ -89,6 +90,7 @@ export function IndustriesCatalog({ industries }: IndustriesCatalogProps) {
           </div>
         )}
       </Container>
-    </Section>
+      </Section>
+    </LazySection>
   );
 }

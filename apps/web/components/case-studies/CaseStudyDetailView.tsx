@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CardGridSection, CtaBannerSection, SectionRenderer } from "@/components/sections";
 import { CmsMediaImage } from "@/components/sections/section-utils";
 import { Breadcrumbs } from "@/components/seo";
-import { Badge, ButtonLink, Card, Container, Heading, Section, Text } from "@/components/ui";
+import { Badge, ButtonLink, Card, Container, Heading, LazySection, Section, Text } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
 import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
 import type { BreadcrumbItem, CmsCaseStudy } from "@/types/cms";
@@ -97,6 +97,7 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
                     media={caseStudy.featuredImage}
                     altOverride={caseStudy.featuredImageAlt}
                     fallbackAlt={caseStudy.title}
+                    priority
                     className="aspect-4/3 w-full rounded-xl object-cover"
                   />
                 </div>
@@ -205,80 +206,84 @@ export function CaseStudyDetailView({ caseStudy }: CaseStudyDetailViewProps) {
       ) : null}
 
       {caseStudy.sections && caseStudy.sections.length > 0 ? (
-        <SectionRenderer sections={caseStudy.sections} />
+        <SectionRenderer sections={caseStudy.sections} eagerFirst={false} />
       ) : null}
 
       {(caseStudy.relatedServices.length > 0 ||
         caseStudy.relatedIndustries.length > 0) && (
-        <Section surface="ivory" spacing="default" aria-labelledby="cs-related-links">
-          <Container size="wide">
-            <Text variant="eyebrow" className="text-navy">
-              Connected Capabilities
-            </Text>
-            <Heading as="h2" id="cs-related-links" className="mt-2 text-ink">
-              Related Services & Industries
-            </Heading>
+        <LazySection>
+          <Section surface="ivory" spacing="default" aria-labelledby="cs-related-links">
+            <Container size="wide">
+              <Text variant="eyebrow" className="text-navy">
+                Connected Capabilities
+              </Text>
+              <Heading as="h2" id="cs-related-links" className="mt-2 text-ink">
+                Related Services & Industries
+              </Heading>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {caseStudy.relatedServices.map((svc) => (
-                <Card key={`svc-${svc.slug}`} surface="white" interactive className="flex flex-col justify-between">
-                  <div>
-                    <Badge variant="neutral">Service</Badge>
-                    <Heading as="h3" className="mt-3 text-ink">
-                      {svc.title}
-                    </Heading>
-                    <Text variant="muted" className="mt-2 text-sm">
-                      {svc.summary}
-                    </Text>
-                  </div>
-                  <div className="mt-4 border-t border-border pt-3">
-                    <Link
-                      href={svc.fullPath}
-                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
-                    >
-                      Explore service
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-              {caseStudy.relatedIndustries.map((ind) => (
-                <Card key={`ind-${ind.slug}`} surface="white" interactive className="flex flex-col justify-between">
-                  <div>
-                    <Badge variant="gold">Industry</Badge>
-                    <Heading as="h3" className="mt-3 text-ink">
-                      {ind.title}
-                    </Heading>
-                    <Text variant="muted" className="mt-2 text-sm">
-                      {ind.summary}
-                    </Text>
-                  </div>
-                  <div className="mt-4 border-t border-border pt-3">
-                    <Link
-                      href={ind.fullPath}
-                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
-                    >
-                      Explore industry
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </Container>
-        </Section>
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {caseStudy.relatedServices.map((svc) => (
+                  <Card key={`svc-${svc.slug}`} surface="white" interactive className="flex flex-col justify-between">
+                    <div>
+                      <Badge variant="neutral">Service</Badge>
+                      <Heading as="h3" className="mt-3 text-ink">
+                        {svc.title}
+                      </Heading>
+                      <Text variant="muted" className="mt-2 text-sm">
+                        {svc.summary}
+                      </Text>
+                    </div>
+                    <div className="mt-4 border-t border-border pt-3">
+                      <Link
+                        href={svc.fullPath}
+                        className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
+                      >
+                        Explore service
+                      </Link>
+                    </div>
+                  </Card>
+                ))}
+                {caseStudy.relatedIndustries.map((ind) => (
+                  <Card key={`ind-${ind.slug}`} surface="white" interactive className="flex flex-col justify-between">
+                    <div>
+                      <Badge variant="gold">Industry</Badge>
+                      <Heading as="h3" className="mt-3 text-ink">
+                        {ind.title}
+                      </Heading>
+                      <Text variant="muted" className="mt-2 text-sm">
+                        {ind.summary}
+                      </Text>
+                    </div>
+                    <div className="mt-4 border-t border-border pt-3">
+                      <Link
+                        href={ind.fullPath}
+                        className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
+                      >
+                        Explore industry
+                      </Link>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </Container>
+          </Section>
+        </LazySection>
       )}
 
-      <CtaBannerSection
-        section={{
-          __component: "sections.cta-banner",
-          eyebrow: "Apply This Architecture",
-          heading: "Need a Similar System Tailored for Your Organization?",
-          body: "Review your operational context and constraints with our engineering team.",
-          primaryCta,
-          secondaryCta,
-          surface: "navy",
-          spacing: "default",
-        }}
-      />
+      <LazySection>
+        <CtaBannerSection
+          section={{
+            __component: "sections.cta-banner",
+            eyebrow: "Apply This Architecture",
+            heading: "Need a Similar System Tailored for Your Organization?",
+            body: "Review your operational context and constraints with our engineering team.",
+            primaryCta,
+            secondaryCta,
+            surface: "navy",
+            spacing: "default",
+          }}
+        />
+      </LazySection>
     </>
   );
 }

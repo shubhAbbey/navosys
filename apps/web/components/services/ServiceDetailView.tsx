@@ -3,6 +3,7 @@ import {
   CardGridSection,
   CtaBannerSection,
   FaqAccordionSection,
+  ImageGallerySection,
   ProcessStepsSection,
   SectionRenderer,
 } from "@/components/sections";
@@ -13,11 +14,16 @@ import {
   ButtonLink,
   Container,
   Heading,
+  LazySection,
   Section,
   Text,
 } from "@/components/ui";
 import { parseSafeRichText } from "@/lib/content/safe-rich-text";
 import { buildCtaTrackingProps } from "@/lib/conversion/cta-audit";
+import {
+  resolveServiceGalleryItems,
+  resolveServiceHeroVisual,
+} from "@/lib/media/service-visuals";
 import {
   SERVICE_PILLAR_META,
   type BreadcrumbItem,
@@ -55,6 +61,17 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
   const descriptionBlocks = service.description
     ? parseSafeRichText(service.description)
     : [];
+  const heroVisual = resolveServiceHeroVisual(service);
+  const hasCustomGallery = Boolean(
+    service.sections?.some(
+      (section) =>
+        section.__component === "sections.image-gallery" &&
+        section.isVisible !== false
+    )
+  );
+  const showcaseGalleryItems = hasCustomGallery
+    ? []
+    : resolveServiceGalleryItems(service);
 
   return (
     <>
@@ -99,18 +116,18 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
               </div>
             </div>
 
-            {service.featuredImage?.url ? (
-              <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
-                  <CmsMediaImage
-                    media={service.featuredImage}
-                    altOverride={service.featuredImageAlt}
-                    fallbackAlt={service.title}
-                    className="h-auto w-full rounded-xl object-cover"
-                  />
-                </div>
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-[0_18px_42px_-18px_rgba(37,59,83,0.16)] sm:p-3">
+                <CmsMediaImage
+                  media={heroVisual.media}
+                  altOverride={heroVisual.alt}
+                  fallbackAlt={service.title}
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="aspect-16/10 w-full rounded-xl object-cover"
+                />
               </div>
-            ) : null}
+            </div>
           </div>
         </Container>
       </Section>
@@ -156,18 +173,38 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
       ) : null}
 
       {service.capabilities.length > 0 ? (
-        <CardGridSection
-          section={{
-            __component: "sections.card-grid",
-            eyebrow: "Capabilities",
-            heading: "What This Service Covers",
-            gridKind: "features",
-            columns: "2",
-            items: service.capabilities,
-            surface: "ivory",
-            spacing: "default",
-          }}
-        />
+        <LazySection>
+          <CardGridSection
+            section={{
+              __component: "sections.card-grid",
+              eyebrow: "Capabilities",
+              heading: "What This Service Covers",
+              gridKind: "features",
+              columns: "2",
+              items: service.capabilities,
+              surface: "ivory",
+              spacing: "default",
+            }}
+          />
+        </LazySection>
+      ) : null}
+
+      {showcaseGalleryItems.length > 0 ? (
+        <LazySection>
+          <ImageGallerySection
+            section={{
+              __component: "sections.image-gallery",
+              eyebrow: "Visual Architecture",
+              heading: `${service.title} Architecture & Blueprints`,
+              intro:
+                "High-resolution architectural views illustrating delivery tiers, security boundaries, and operational clarity.",
+              columns: "3",
+              surface: "sand",
+              spacing: "default",
+              items: showcaseGalleryItems,
+            }}
+          />
+        </LazySection>
       ) : null}
 
       {service.benefits.length > 0 ? (
@@ -258,58 +295,62 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
       ) : null}
 
       {service.sections && service.sections.length > 0 ? (
-        <SectionRenderer sections={service.sections} />
+        <SectionRenderer sections={service.sections} eagerFirst={false} />
       ) : null}
 
       {service.relatedServices.length > 0 ? (
-        <Section surface="sand" spacing="default">
-          <Container size="wide">
-            <Text variant="eyebrow" className="text-navy">
-              Related Capabilities
-            </Text>
-            <Heading as="h2" className="mt-2 text-ink">
-              Complementary Services
-            </Heading>
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {service.relatedServices.map((rel) => (
-                <div
-                  key={rel.slug}
-                  className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 mist-card-elevation transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-teal"
-                >
-                  <div>
-                    <Heading as="h3" className="text-ink">{rel.title}</Heading>
-                    <Text variant="muted" className="mt-2 text-sm">
-                      {rel.summary}
-                    </Text>
+        <LazySection>
+          <Section surface="sand" spacing="default">
+            <Container size="wide">
+              <Text variant="eyebrow" className="text-navy">
+                Related Capabilities
+              </Text>
+              <Heading as="h2" className="mt-2 text-ink">
+                Complementary Services
+              </Heading>
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {service.relatedServices.map((rel) => (
+                  <div
+                    key={rel.slug}
+                    className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 mist-card-elevation transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-teal"
+                  >
+                    <div>
+                      <Heading as="h3" className="text-ink">{rel.title}</Heading>
+                      <Text variant="muted" className="mt-2 text-sm">
+                        {rel.summary}
+                      </Text>
+                    </div>
+                    <div className="mt-5 border-t border-border pt-4">
+                      <Link
+                        href={rel.fullPath}
+                        className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
+                      >
+                        Explore service
+                      </Link>
+                    </div>
                   </div>
-                  <div className="mt-5 border-t border-border pt-4">
-                    <Link
-                      href={rel.fullPath}
-                      className="text-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-hover-accent"
-                    >
-                      Explore service
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Container>
-        </Section>
+                ))}
+              </div>
+            </Container>
+          </Section>
+        </LazySection>
       ) : null}
 
-      <CtaBannerSection
-        section={{
-          __component: "sections.cta-banner",
-          eyebrow: "Next Steps",
-          heading: `Discuss ${service.title} With NAVOSYS`,
-          body: "Share your project scope for a tailored estimate or schedule an engineering consultation.",
-          variant: "footer_cta",
-          primaryCta,
-          secondaryCta,
-          surface: "navy",
-          spacing: "default",
-        }}
-      />
+      <LazySection>
+        <CtaBannerSection
+          section={{
+            __component: "sections.cta-banner",
+            eyebrow: "Next Steps",
+            heading: `Discuss ${service.title} With NAVOSYS`,
+            body: "Share your project scope for a tailored estimate or schedule an engineering consultation.",
+            variant: "footer_cta",
+            primaryCta,
+            secondaryCta,
+            surface: "navy",
+            spacing: "default",
+          }}
+        />
+      </LazySection>
     </>
   );
 }

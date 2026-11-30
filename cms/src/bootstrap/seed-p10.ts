@@ -22,6 +22,22 @@ export async function seedAiAndAutomationServices(
       'Architectural illustration of automated business process steps and human-reviewed workflow gates',
     caption: 'NAVOSYS AI Agents & Workflow Orchestration Visual',
   });
+  const aiAgentsImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-ai-agents-orchestration.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      '3D architectural illustration of frosted glass orchestration panels and central human-in-the-loop verification node',
+    caption: 'NAVOSYS Governed AI Agents Visual',
+  });
+  const aiRagImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-ai-rag-knowledge.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      'Isometric crystalline database tiers connected through semantic retrieval pipelines to AI endpoints',
+    caption: 'NAVOSYS Enterprise AI Integration & RAG Visual',
+  });
 
   const aiAgentsId = await ensurePublishedService(strapi, 'ai-agents', {
     title: 'AI Agents',
@@ -30,9 +46,9 @@ export async function seedAiAndAutomationServices(
       'Scoped, tool-calling AI assistants with explicit permission boundaries, human approval checkpoints, structured outputs, and full execution traceability.',
     description:
       'Enterprise teams benefit from multi-step AI assistants only when tool access, failure modes, and escalation rules are engineered carefully.\n\nNAVOSYS builds bounded AI agents designed for concrete operational workflows—such as document triage, structured intake classification, internal knowledge lookup, and draft preparation—keeping critical state changes behind deterministic validation or explicit human approval.',
-    featuredImage: workflowImage?.id ?? null,
+    featuredImage: aiAgentsImage?.id ?? workflowImage?.id ?? null,
     featuredImageAlt:
-      'Architectural illustration of automated business process steps and human-reviewed workflow gates',
+      '3D architectural illustration of frosted glass orchestration panels and central human-in-the-loop verification node',
     capabilities: [
       {
         title: 'Scoped Tool & API Permissions',
@@ -340,9 +356,9 @@ export async function seedAiAndAutomationServices(
       'Connect language models, permission-aware internal search (RAG), and evaluation pipelines safely into your existing software and infrastructure.',
     description:
       'Adopting AI effectively inside established products and internal tools requires solid software architecture around the model—covering authorization, retrieval quality, cost controls, and latency budgets.\n\nNAVOSYS engineers production AI integration layers that connect approved model providers or self-hosted endpoints into your applications while respecting tenant permissions, PII rules, and existing deployment standards.',
-    featuredImage: aiArchImage?.id ?? null,
+    featuredImage: aiRagImage?.id ?? aiArchImage?.id ?? null,
     featuredImageAlt:
-      'Minimal geometric illustration of structured enterprise AI integration gateways and governed system layers',
+      'Isometric crystalline database tiers connected through semantic retrieval pipelines to AI endpoints',
     capabilities: [
       {
         title: 'Permission-Aware Retrieval (RAG)',

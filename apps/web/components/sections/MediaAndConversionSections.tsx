@@ -15,6 +15,7 @@ import type {
   ImageGallerySectionData,
   VideoEmbedSectionData,
 } from "@/types/cms";
+import { LazyVideoEmbed } from "./LazyVideoEmbed";
 import {
   CmsMediaImage,
   getSectionAnchorId,
@@ -102,26 +103,12 @@ export function VideoSection({ section }: { section: VideoEmbedSectionData }) {
           intro={section.caption}
           surface={surface}
         />
-        <div className="mt-8 aspect-video overflow-hidden rounded-2xl border border-border bg-navy-deep shadow-[0_18px_42px_-18px_rgba(37,59,83,0.18)]">
-          {hasAllowedEmbed && section.embedUrl ? (
-            <iframe
-              src={section.embedUrl}
-              title={section.heading}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
-          ) : section.videoFile?.url ? (
-            <video
-              controls
-              preload="metadata"
-              poster={section.posterImage?.url}
-              className="h-full w-full"
-            >
-              <source src={section.videoFile.url} />
-            </video>
-          ) : null}
-        </div>
+        <LazyVideoEmbed
+          embedUrl={hasAllowedEmbed ? section.embedUrl : null}
+          videoFileUrl={section.videoFile?.url}
+          posterUrl={section.posterImage?.url}
+          heading={section.heading}
+        />
       </Container>
     </Section>
   );

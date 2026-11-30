@@ -752,6 +752,8 @@ export interface ApiGlobalSettingGlobalSetting extends Struct.SingleTypeSchema {
   };
   attributes: {
     announcement: Schema.Attribute.Component<'shared.announcement', false>;
+    brandMark: Schema.Attribute.Media<'images'>;
+    brandMarkDark: Schema.Attribute.Media<'images'>;
     contactEmail: Schema.Attribute.Email;
     contactLocation: Schema.Attribute.String;
     contactPhone: Schema.Attribute.String;
@@ -1139,6 +1141,7 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
         'sections.comparison-table',
         'sections.tabs',
         'sections.image-text',
+        'sections.image-gallery',
       ]
     >;
     seo: Schema.Attribute.Component<'shared.seo', false>;

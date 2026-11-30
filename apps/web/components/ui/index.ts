@@ -15,8 +15,8 @@ export {
   type ContainerSize,
 } from "./Container";
 export {
-  Checkbox,
   FormField,
+  Checkbox,
   Input,
   Select,
   Textarea,
@@ -26,6 +26,7 @@ export {
   type SelectProps,
   type TextareaProps,
 } from "./FormField";
+export { LazySection, type LazySectionProps } from "./LazySection";
 export {
   Section,
   type SectionProps,

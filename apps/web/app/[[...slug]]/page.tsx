@@ -19,6 +19,7 @@ import {
   Card,
   Container,
   Heading,
+  LazySection,
   Section,
   Text,
 } from "@/components/ui";
@@ -188,21 +189,23 @@ function renderOverviewWithCatalog(
       ) : null}
       <SectionRenderer sections={topSections} />
       {catalog}
-      <SectionRenderer sections={bottomSections} />
+      <SectionRenderer sections={bottomSections} eagerFirst={false} />
       {shouldInjectEndCta ? (
-        <CtaBannerSection
-          section={{
-            __component: "sections.cta-banner",
-            eyebrow: "Next Steps",
-            heading: "Ready to Scope Your Engineering Initiative?",
-            body: "Request a tailored project estimate or schedule an engineering consultation with NAVOSYS.",
-            variant: "footer_cta",
-            primaryCta: global.primaryCta,
-            secondaryCta: global.secondaryCta,
-            surface: "navy",
-            spacing: "default",
-          }}
-        />
+        <LazySection>
+          <CtaBannerSection
+            section={{
+              __component: "sections.cta-banner",
+              eyebrow: "Next Steps",
+              heading: "Ready to Scope Your Engineering Initiative?",
+              body: "Request a tailored project estimate or schedule an engineering consultation with NAVOSYS.",
+              variant: "footer_cta",
+              primaryCta: global.primaryCta,
+              secondaryCta: global.secondaryCta,
+              surface: "navy",
+              spacing: "default",
+            }}
+          />
+        </LazySection>
       ) : null}
     </main>
   );

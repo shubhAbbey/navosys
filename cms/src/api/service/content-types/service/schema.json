@@ -128,7 +128,8 @@
         "sections.faq-accordion",
         "sections.comparison-table",
         "sections.tabs",
-        "sections.image-text"
+        "sections.image-text",
+        "sections.image-gallery"
       ]
     }
   }

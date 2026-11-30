@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { ensureSeedMediaAsset } from './media-helper';
 
 const PUBLIC_SERVICE_ACTIONS = [
   'api::service.service.find',
@@ -123,10 +124,62 @@ async function ensureServicesOverviewPage(strapi: Core.Strapi): Promise<void> {
 async function ensureBaselineFeaturedServices(
   strapi: Core.Strapi
 ): Promise<void> {
+  const [readinessImage, advisoryImage] = await Promise.all([
+    ensureSeedMediaAsset(strapi, {
+      folderSegments: ['seed-assets', 'services'],
+      fileName: 'navosys-cloud-readiness-audit.jpg',
+      mimetype: 'image/jpeg',
+      alternativeText:
+        'Isometric architectural blueprint showing ascending modular cloud migration tiers and dependency mapping',
+      caption: 'NAVOSYS Cloud & Architecture Readiness Visual',
+    }),
+    ensureSeedMediaAsset(strapi, {
+      folderSegments: ['seed-assets', 'services'],
+      fileName: 'navosys-enterprise-api-platform.jpg',
+      mimetype: 'image/jpeg',
+      alternativeText:
+        'Isometric architectural illustration of API gateway portals, microservices blocks, and relational database clusters',
+      caption: 'NAVOSYS Technical Advisory Architecture Visual',
+    }),
+  ]);
+
   const serviceDoc = strapi.documents('api::service.service');
-  const existing = await serviceDoc.findMany({ status: 'published' });
+  const existing = (await serviceDoc.findMany({
+    status: 'published',
+    populate: ['featuredImage'],
+  })) as Array<{
+    documentId: string;
+    slug?: string;
+    featuredImage?: unknown;
+  }>;
 
   if (existing.length > 0) {
+    for (const item of existing) {
+      if (item.featuredImage) {
+        continue;
+      }
+      if (item.slug === 'cloud-readiness-assessment' && readinessImage?.id) {
+        await serviceDoc.update({
+          documentId: item.documentId,
+          status: 'published',
+          data: {
+            featuredImage: readinessImage.id,
+            featuredImageAlt:
+              'Isometric architectural blueprint showing ascending modular cloud migration tiers and dependency mapping',
+          },
+        });
+      } else if (item.slug === 'technical-advisory' && advisoryImage?.id) {
+        await serviceDoc.update({
+          documentId: item.documentId,
+          status: 'published',
+          data: {
+            featuredImage: advisoryImage.id,
+            featuredImageAlt:
+              'Isometric architectural illustration of API gateway portals, microservices blocks, and relational database clusters',
+          },
+        });
+      }
+    }
     return;
   }
 
@@ -141,6 +194,9 @@ async function ensureBaselineFeaturedServices(
         'Structured baseline evaluation of infrastructure reliability, security posture, and cloud migration sequencing.',
       description:
         'Our Cloud & Architecture Readiness Assessment establishes a clear, documented technical baseline before major infrastructure transitions or platform investments.',
+      featuredImage: readinessImage?.id ?? null,
+      featuredImageAlt:
+        'Isometric architectural blueprint showing ascending modular cloud migration tiers and dependency mapping',
       capabilities: [
         {
           title: 'Infrastructure & Dependency Inventory',
@@ -237,6 +293,9 @@ async function ensureBaselineFeaturedServices(
         'Independent system design, technology selection, and architecture reviews for software, AI, and data initiatives.',
       description:
         'Technical Advisory & Solution Architecture helps leadership and engineering teams align system design, security boundaries, and delivery milestones before committing full build capacity.',
+      featuredImage: advisoryImage?.id ?? null,
+      featuredImageAlt:
+        'Isometric architectural illustration of API gateway portals, microservices blocks, and relational database clusters',
       capabilities: [
         {
           title: 'System & API Architecture Design',

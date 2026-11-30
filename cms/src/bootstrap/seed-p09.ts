@@ -22,6 +22,14 @@ export async function seedCloudAndItServices(
       'Architectural illustration of automated infrastructure pipelines and managed IT operations',
     caption: 'NAVOSYS DevOps & Managed IT Visual',
   });
+  const hybridNetworkImage = await ensureSeedMediaAsset(strapi, {
+    folderSegments: ['seed-assets', 'services'],
+    fileName: 'navosys-hybrid-network-topology.jpg',
+    mimetype: 'image/jpeg',
+    alternativeText:
+      'Architectural illustration of private server clusters linked via encrypted mesh conduits to distributed cloud nodes',
+    caption: 'NAVOSYS Hybrid Network Topology Visual',
+  });
 
   const cloudMigrationId = await ensurePublishedService(
     strapi,
@@ -187,9 +195,9 @@ export async function seedCloudAndItServices(
       'Consistent networking, identity, workload portability, and governance spanning on-premises systems and public cloud environments.',
     description:
       'Many organizations operate workloads across both on-premises infrastructure and cloud providers for regulatory, latency, or capital-planning reasons.\n\nNAVOSYS designs unified hybrid cloud topologies with clear security perimeters, reliable interconnectivity, and consistent deployment automation.',
-    featuredImage: cloudImage?.id ?? null,
+    featuredImage: hybridNetworkImage?.id ?? cloudImage?.id ?? null,
     featuredImageAlt:
-      'Minimal geometric illustration of hybrid cloud architecture and interconnected infrastructure nodes',
+      'Architectural illustration of private server clusters linked via encrypted mesh conduits to distributed cloud nodes',
     capabilities: [
       {
         title: 'Cross-Environment Networking & Identity',
