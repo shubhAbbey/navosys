@@ -1,11 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useEffect } from "react";
+import { NextRequest } from "next/server";
 import { AnalyticsConsentAndGa4 } from "@/components/analytics/AnalyticsConsentAndGa4";
+import { middleware } from "@/middleware";
 import {
   CONSENT_COOKIE_NAME,
+  CONSENT_REGION_COOKIE_NAME,
   getConsentChoice,
+  hasAnalyticsConsent,
+  requiresExplicitConsentForCountry,
+  resolveConsentRegionMode,
   saveConsentChoice,
+  shouldShowConsentBanner,
 } from "@/lib/analytics/consent";
 import {
   getGaMeasurementId,
@@ -45,6 +52,7 @@ vi.mock("next/script", () => ({
 
 function clearCookies() {
   document.cookie = `${CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0`;
+  document.cookie = `${CONSENT_REGION_COOKIE_NAME}=; Path=/; Max-Age=0`;
 }
 
 describe("Phase 1 — GA4 Foundation, Consent Mode & PII Protection", () => {
@@ -95,7 +103,8 @@ describe("Phase 1 — GA4 Foundation, Consent Mode & PII Protection", () => {
     });
   });
 
-  it("does not load GA4 script before explicit consent and fires deduplicated page_view + service_page_view once granted", () => {
+  it("does not load GA4 script before explicit consent in UK/EU strict mode and fires deduplicated page_view + service_page_view once granted", () => {
+    document.cookie = `${CONSENT_REGION_COOKIE_NAME}=strict; Path=/`;
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = "G-NAVOSYS01";
     const { container } = render(<AnalyticsConsentAndGa4 />);
 
@@ -159,5 +168,67 @@ describe("Phase 1 — GA4 Foundation, Consent Mode & PII Protection", () => {
     const csp =
       headers.find((h) => h.key === "Content-Security-Policy")?.value || "";
     expect(csp).toContain("https://www.googletagmanager.com");
+  });
+
+  it("hides banner and tracks by default (including localhost/IN/US), showing opt-in banner only for UK/EU unless DNT/GPC or opted out", () => {
+    expect(requiresExplicitConsentForCountry("GB")).toBe(true);
+    expect(requiresExplicitConsentForCountry("DE")).toBe(true);
+    expect(requiresExplicitConsentForCountry("FR")).toBe(true);
+    expect(requiresExplicitConsentForCountry("CH")).toBe(true);
+    expect(requiresExplicitConsentForCountry(null)).toBe(false);
+    expect(requiresExplicitConsentForCountry("IN")).toBe(false);
+    expect(requiresExplicitConsentForCountry("US")).toBe(false);
+    expect(requiresExplicitConsentForCountry("SG")).toBe(false);
+    expect(requiresExplicitConsentForCountry("AE")).toBe(false);
+
+    expect(resolveConsentRegionMode("GB")).toBe("strict");
+    expect(resolveConsentRegionMode("IN")).toBe("standard");
+    expect(resolveConsentRegionMode(null)).toBe("standard");
+
+    const gbReq = new NextRequest("https://navosys.in/services", {
+      headers: { "x-vercel-ip-country": "GB" },
+    });
+    const gbRes = middleware(gbReq);
+    expect(gbRes.cookies.get(CONSENT_REGION_COOKIE_NAME)?.value).toBe("strict");
+
+    const localReq = new NextRequest("http://localhost:3000/services");
+    const localRes = middleware(localReq);
+    expect(localRes.cookies.get(CONSENT_REGION_COOKIE_NAME)?.value).toBe(
+      "standard"
+    );
+
+    const inReq = new NextRequest("https://navosys.in/services", {
+      headers: { "x-vercel-ip-country": "IN" },
+    });
+    const inRes = middleware(inReq);
+    expect(inRes.cookies.get(CONSENT_REGION_COOKIE_NAME)?.value).toBe(
+      "standard"
+    );
+
+    // Default (no region cookie / localhost / India / US) with DNT/GPC off -> hidden banner + auto-granted
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = "G-NAVOSYS01";
+
+    expect(shouldShowConsentBanner()).toBe(false);
+    expect(hasAnalyticsConsent()).toBe(true);
+
+    const { container, unmount } = render(<AnalyticsConsentAndGa4 />);
+    expect(
+      screen.queryByRole("dialog", { name: /Analytics privacy preferences/i })
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-testid="navosys-ga4-gtag"]')
+    ).not.toBeNull();
+    unmount();
+
+    // Explicit opt-out or GPC still blocks analytics even when banner is hidden by default
+    saveConsentChoice("denied");
+    expect(hasAnalyticsConsent()).toBe(false);
+
+    clearCookies();
+    Object.defineProperty(navigator, "globalPrivacyControl", {
+      value: true,
+      configurable: true,
+    });
+    expect(hasAnalyticsConsent()).toBe(false);
   });
 });

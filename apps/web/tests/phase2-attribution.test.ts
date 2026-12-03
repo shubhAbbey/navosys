@@ -7,11 +7,16 @@ import {
   resetTransientAttributionForTests,
   sanitizeServerAttributionSnapshot,
 } from "@/lib/analytics/attribution";
-import { CONSENT_COOKIE_NAME, saveConsentChoice } from "@/lib/analytics/consent";
+import {
+  CONSENT_COOKIE_NAME,
+  CONSENT_REGION_COOKIE_NAME,
+  saveConsentChoice,
+} from "@/lib/analytics/consent";
 import { buildTrackedUtmUrl, normalizeUtmValue } from "@/lib/analytics/utm";
 
 function clearCookies() {
   document.cookie = `${CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0`;
+  document.cookie = `${CONSENT_REGION_COOKIE_NAME}=; Path=/; Max-Age=0`;
   document.cookie = `${ATTRIBUTION_COOKIE_NAME}=; Path=/; Max-Age=0`;
 }
 
@@ -117,7 +122,8 @@ describe("Phase 2 — First-Party UTM Normalization & Attribution Engine", () =>
   });
 
   it("recognizes organic search and external referrals without inventing UTMs and honors expiry/consent", () => {
-    // Before consent: kept transient in memory, no persistent attribution cookie written
+    // Before consent in UK/EU strict mode: kept transient in memory, no persistent attribution cookie written
+    document.cookie = `${CONSENT_REGION_COOKIE_NAME}=strict; Path=/`;
     recordAttributionVisit({
       pagePath: "/services/cloud-migration",
       fullUrl: "https://navosys.in/services/cloud-migration",

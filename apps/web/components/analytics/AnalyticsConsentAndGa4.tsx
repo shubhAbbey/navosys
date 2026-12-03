@@ -15,6 +15,7 @@ import {
   CONSENT_OPEN_BANNER_EVENT,
   getConsentChoice,
   saveConsentChoice,
+  shouldShowConsentBanner,
 } from "@/lib/analytics/consent";
 import {
   configureGa4,
@@ -59,14 +60,13 @@ export function AnalyticsConsentAndGa4({
   const isAdminRoute = pathname.startsWith("/admin");
 
   useEffect(() => {
-    const initial = getConsentChoice();
-    setConsent(initial);
+    setConsent(getConsentChoice());
 
     if (measurementId) {
       initGoogleConsentDefault();
     }
 
-    if (initial === null && !isAdminRoute && !isPrivacyOptOutEnabled()) {
+    if (!isAdminRoute && shouldShowConsentBanner()) {
       setBannerOpen(true);
     }
 
