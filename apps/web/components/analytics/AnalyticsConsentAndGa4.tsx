@@ -93,11 +93,11 @@ export function AnalyticsConsentAndGa4({
 
   useEffect(() => {
     if (!measurementId || consent !== "granted") {
+      setGaReady(false);
       return;
     }
 
     configureGa4(measurementId);
-    setGaReady(true);
   }, [consent, measurementId]);
 
   useEffect(() => {
