@@ -26,6 +26,8 @@ import {
   COUNTRY_CODE_OPTIONS,
   normalizePhoneNumber,
 } from "@/lib/validation/phone";
+import { getStoredAttribution } from "@/lib/analytics/attribution";
+import { trackGaEvent } from "@/lib/analytics/ga4";
 import type {
   CmsFormDefinition,
   CmsFormFieldConfig,
@@ -110,8 +112,27 @@ export function LeadCaptureForm({
     leadCode: string;
   } | null>(null);
   const submittingRef = useRef(false);
+  const formStartedRef = useRef(false);
+  const conversionFiredForLeadRef = useRef<string | null>(null);
   const confirmationRef = useRef(confirmation);
   confirmationRef.current = confirmation;
+
+  const markFormStarted = () => {
+    if (formStartedRef.current) {
+      return;
+    }
+    formStartedRef.current = true;
+    const attr = getStoredAttribution();
+    const active = attr?.latest_touch ?? attr?.first_touch;
+    trackGaEvent("contact_form_start", {
+      form_type: definition.formKind,
+      form_id: definition.slug,
+      service_name: values.serviceInterest || undefined,
+      source: prefill.utmSource || active?.utm_source || undefined,
+      medium: prefill.utmMedium || active?.utm_medium || undefined,
+      campaign: prefill.utmCampaign || active?.utm_campaign || undefined,
+    });
+  };
 
   const latestPayloadRef = useRef({
     values,
@@ -141,6 +162,9 @@ export function LeadCaptureForm({
 
     const buildPartialBody = () => {
       const snap = latestPayloadRef.current;
+      const storedAttr = getStoredAttribution();
+      const activeTouch =
+        storedAttr?.latest_touch ?? storedAttr?.first_touch ?? null;
       return JSON.stringify({
         formKind: definition.formKind,
         ...snap.values,
@@ -149,11 +173,12 @@ export function LeadCaptureForm({
         otpToken: snap.otpToken,
         sourcePath,
         referrer: snap.referrer,
-        utmSource: prefill.utmSource || "",
-        utmMedium: prefill.utmMedium || "",
-        utmCampaign: prefill.utmCampaign || "",
-        utmTerm: prefill.utmTerm || "",
-        utmContent: prefill.utmContent || "",
+        utmSource: prefill.utmSource || activeTouch?.utm_source || "",
+        utmMedium: prefill.utmMedium || activeTouch?.utm_medium || "",
+        utmCampaign: prefill.utmCampaign || activeTouch?.utm_campaign || "",
+        utmTerm: prefill.utmTerm || activeTouch?.utm_term || "",
+        utmContent: prefill.utmContent || activeTouch?.utm_content || "",
+        attribution: storedAttr,
       });
     };
 
@@ -232,6 +257,7 @@ export function LeadCaptureForm({
   ]);
 
   const updateField = (name: string, nextValue: string) => {
+    markFormStarted();
     setValues((prev) => ({ ...prev, [name]: nextValue }));
     if (name === "phone" || name === "countryCode" || name === "workEmail") {
       if (otpToken) {
@@ -354,6 +380,19 @@ export function LeadCaptureForm({
     submittingRef.current = true;
     setSubmitting(true);
     try {
+      const storedAttr = getStoredAttribution();
+      const activeTouch =
+        storedAttr?.latest_touch ?? storedAttr?.first_touch ?? null;
+      const resolvedUtmSource =
+        prefill.utmSource || activeTouch?.utm_source || "";
+      const resolvedUtmMedium =
+        prefill.utmMedium || activeTouch?.utm_medium || "";
+      const resolvedUtmCampaign =
+        prefill.utmCampaign || activeTouch?.utm_campaign || "";
+      const resolvedUtmTerm = prefill.utmTerm || activeTouch?.utm_term || "";
+      const resolvedUtmContent =
+        prefill.utmContent || activeTouch?.utm_content || "";
+
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -370,11 +409,12 @@ export function LeadCaptureForm({
           startedAt,
           sourcePath,
           referrer,
-          utmSource: prefill.utmSource || "",
-          utmMedium: prefill.utmMedium || "",
-          utmCampaign: prefill.utmCampaign || "",
-          utmTerm: prefill.utmTerm || "",
-          utmContent: prefill.utmContent || "",
+          utmSource: resolvedUtmSource,
+          utmMedium: resolvedUtmMedium,
+          utmCampaign: resolvedUtmCampaign,
+          utmTerm: resolvedUtmTerm,
+          utmContent: resolvedUtmContent,
+          attribution: storedAttr,
         }),
       });
 
@@ -397,8 +437,29 @@ export function LeadCaptureForm({
         return;
       }
 
+      const finalLeadCode = payload.leadCode || "RECORDED";
+      if (conversionFiredForLeadRef.current !== finalLeadCode) {
+        conversionFiredForLeadRef.current = finalLeadCode;
+        const conversionParams = {
+          form_type: definition.formKind,
+          form_id: definition.slug,
+          service_name: values.serviceInterest || undefined,
+          source: resolvedUtmSource || undefined,
+          medium: resolvedUtmMedium || undefined,
+          campaign: resolvedUtmCampaign || undefined,
+          content: resolvedUtmContent || undefined,
+          term: resolvedUtmTerm || undefined,
+        };
+        trackGaEvent("lead_form_submit", conversionParams);
+        if (definition.formKind === "quote") {
+          trackGaEvent("quotation_request", conversionParams);
+        } else if (definition.formKind === "consultation") {
+          trackGaEvent("consultation_request", conversionParams);
+        }
+      }
+
       setConfirmation({
-        leadCode: payload.leadCode || "RECORDED",
+        leadCode: finalLeadCode,
         heading: payload.heading || definition.successHeading,
         message: payload.message || definition.successBody,
         verificationStatus: payload.verificationStatus ?? "unverified",
