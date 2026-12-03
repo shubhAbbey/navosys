@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { resolveServerLeadAttribution } from "@/lib/analytics/server-attribution";
 import { sendLeadNotification } from "@/lib/notifications/lead-mailer";
 import { getStrapiBaseUrl } from "@/lib/strapi/client";
 import { getFormDefinition } from "@/lib/strapi/forms";
@@ -49,6 +50,7 @@ export async function POST(request: Request): Promise<Response> {
     otpCode?: unknown;
     unverifiedLeadDocumentId?: unknown;
     unverifiedLeadCode?: unknown;
+    attribution?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -121,9 +123,32 @@ export async function POST(request: Request): Promise<Response> {
   const existingLeadCode = sanitizeLeadText(body.unverifiedLeadCode, 40);
   const leadCode = existingLeadCode || buildLeadCode();
   const submittedAt = new Date().toISOString();
+  const attribution = resolveServerLeadAttribution({
+    request,
+    rawAttribution: body.attribution,
+    directUtms: {
+      utmSource: validation.data.utmSource,
+      utmMedium: validation.data.utmMedium,
+      utmCampaign: validation.data.utmCampaign,
+      utmTerm: validation.data.utmTerm,
+      utmContent: validation.data.utmContent,
+    },
+    sourcePath: validation.data.sourcePath,
+    referrer: validation.data.referrer,
+  });
+
+  const leadWithAttribution = {
+    ...validation.data,
+    utmSource: attribution.utmSource || "",
+    utmMedium: attribution.utmMedium || "",
+    utmCampaign: attribution.utmCampaign || "",
+    utmTerm: attribution.utmTerm || "",
+    utmContent: attribution.utmContent || "",
+  };
+
   const notificationStatus = await sendLeadNotification({
     leadCode,
-    lead: validation.data,
+    lead: leadWithAttribution,
     verificationStatus,
   });
 
@@ -152,11 +177,16 @@ export async function POST(request: Request): Promise<Response> {
       validation.data.consentTextSnapshot || formDef.privacyConsentText,
     sourcePath: validation.data.sourcePath,
     referrer: validation.data.referrer || null,
-    utmSource: validation.data.utmSource || null,
-    utmMedium: validation.data.utmMedium || null,
-    utmCampaign: validation.data.utmCampaign || null,
-    utmTerm: validation.data.utmTerm || null,
-    utmContent: validation.data.utmContent || null,
+    utmSource: attribution.utmSource,
+    utmMedium: attribution.utmMedium,
+    utmCampaign: attribution.utmCampaign,
+    utmTerm: attribution.utmTerm,
+    utmContent: attribution.utmContent,
+    landingPage: attribution.landingPage,
+    initialReferrer: attribution.initialReferrer,
+    attributionSchemaVersion: attribution.schemaVersion,
+    firstTouchAttribution: attribution.firstTouchAttribution,
+    latestTouchAttribution: attribution.latestTouchAttribution,
     crmSyncStatus: "pending",
     notificationStatus,
     submittedAt,

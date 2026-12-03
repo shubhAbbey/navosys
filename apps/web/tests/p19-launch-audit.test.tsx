@@ -193,6 +193,7 @@ describe("P19 SEO, Security, Telemetry, Health & Launch Readiness Audit", () => 
       : robotsConfig.rules;
     expect(rules?.disallow).toEqual([
       "/api/",
+      "/admin/",
       "/p05-test",
       "/p06-section-builder-test",
     ]);

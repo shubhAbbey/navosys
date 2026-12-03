@@ -1,4 +1,5 @@
 import type { CmsFormFieldConfig, LeadFormKind } from "@/types/cms";
+import { normalizeUtmValue } from "@/lib/analytics/utm";
 import { normalizeCountryCode, normalizePhoneNumber } from "./phone";
 
 export interface RawLeadPayload {
@@ -127,11 +128,34 @@ export function normalizeLeadPrefill(
         : undefined
     ),
     caseStudy: normalizeSafeSlugParam(searchParams.caseStudy),
-    utmSource: sanitizeLeadText(searchParams.utm_source, 80),
-    utmMedium: sanitizeLeadText(searchParams.utm_medium, 80),
-    utmCampaign: sanitizeLeadText(searchParams.utm_campaign, 120),
-    utmTerm: sanitizeLeadText(searchParams.utm_term, 120),
-    utmContent: sanitizeLeadText(searchParams.utm_content, 120),
+    utmSource: normalizeUtmValue(
+      Array.isArray(searchParams.utm_source)
+        ? searchParams.utm_source[0]
+        : searchParams.utm_source
+    ) || "",
+    utmMedium: normalizeUtmValue(
+      Array.isArray(searchParams.utm_medium)
+        ? searchParams.utm_medium[0]
+        : searchParams.utm_medium
+    ) || "",
+    utmCampaign: normalizeUtmValue(
+      Array.isArray(searchParams.utm_campaign)
+        ? searchParams.utm_campaign[0]
+        : searchParams.utm_campaign,
+      120
+    ) || "",
+    utmTerm: normalizeUtmValue(
+      Array.isArray(searchParams.utm_term)
+        ? searchParams.utm_term[0]
+        : searchParams.utm_term,
+      120
+    ) || "",
+    utmContent: normalizeUtmValue(
+      Array.isArray(searchParams.utm_content)
+        ? searchParams.utm_content[0]
+        : searchParams.utm_content,
+      120
+    ) || "",
   };
 }
 
@@ -202,11 +226,11 @@ export function validateLeadSubmission(
       : "/contact";
 
   const referrer = sanitizeLeadText(raw.referrer, 300);
-  const utmSource = sanitizeLeadText(raw.utmSource, 80);
-  const utmMedium = sanitizeLeadText(raw.utmMedium, 80);
-  const utmCampaign = sanitizeLeadText(raw.utmCampaign, 120);
-  const utmTerm = sanitizeLeadText(raw.utmTerm, 120);
-  const utmContent = sanitizeLeadText(raw.utmContent, 120);
+  const utmSource = normalizeUtmValue(raw.utmSource) || "";
+  const utmMedium = normalizeUtmValue(raw.utmMedium) || "";
+  const utmCampaign = normalizeUtmValue(raw.utmCampaign, 120) || "";
+  const utmTerm = normalizeUtmValue(raw.utmTerm, 120) || "";
+  const utmContent = normalizeUtmValue(raw.utmContent, 120) || "";
 
   const errors: Record<string, string> = {};
 

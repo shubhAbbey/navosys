@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AnalyticsConsentAndGa4 } from "@/components/analytics/AnalyticsConsentAndGa4";
 import { Footer, Header, StickyConversionBar } from "@/components/layout";
 import { WebVitalsAndCtaTracker } from "@/components/telemetry/WebVitalsAndCtaTracker";
 import { getSiteBaseUrl } from "@/lib/seo/metadata";
@@ -70,6 +72,9 @@ export default async function RootLayout({
           brandMark={layout.global.brandMark}
         />
         <WebVitalsAndCtaTracker />
+        <Suspense fallback={null}>
+          <AnalyticsConsentAndGa4 />
+        </Suspense>
       </body>
     </html>
   );

@@ -875,6 +875,7 @@ export interface ApiLeadLead extends Struct.CollectionTypeSchema {
   };
   attributes: {
     assessmentFocus: Schema.Attribute.String;
+    attributionSchemaVersion: Schema.Attribute.String;
     budgetRange: Schema.Attribute.String;
     company: Schema.Attribute.String;
     consentAccepted: Schema.Attribute.Boolean &
@@ -889,12 +890,16 @@ export interface ApiLeadLead extends Struct.CollectionTypeSchema {
       ['pending', 'synced', 'skipped']
     > &
       Schema.Attribute.DefaultTo<'pending'>;
+    firstTouchAttribution: Schema.Attribute.JSON;
     formKind: Schema.Attribute.Enumeration<
       ['contact', 'quote', 'consultation', 'assessment']
     > &
       Schema.Attribute.Required;
     fullName: Schema.Attribute.String & Schema.Attribute.Required;
     industryInterest: Schema.Attribute.String;
+    initialReferrer: Schema.Attribute.String;
+    landingPage: Schema.Attribute.String;
+    latestTouchAttribution: Schema.Attribute.JSON;
     leadCode: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;

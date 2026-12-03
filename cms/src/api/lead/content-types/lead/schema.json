@@ -53,6 +53,11 @@
     "utmCampaign": { "type": "string" },
     "utmTerm": { "type": "string" },
     "utmContent": { "type": "string" },
+    "landingPage": { "type": "string" },
+    "initialReferrer": { "type": "string" },
+    "attributionSchemaVersion": { "type": "string" },
+    "firstTouchAttribution": { "type": "json" },
+    "latestTouchAttribution": { "type": "json" },
     "crmSyncStatus": {
       "type": "enumeration",
       "enum": ["pending", "synced", "skipped"],

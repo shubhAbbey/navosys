@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { resolveServerLeadAttribution } from "@/lib/analytics/server-attribution";
 import { sendLeadNotification } from "@/lib/notifications/lead-mailer";
 import { getStrapiBaseUrl } from "@/lib/strapi/client";
 import {
@@ -104,6 +105,20 @@ export async function POST(request: Request): Promise<Response> {
 
   const leadCode = buildLeadCode();
   const submittedAt = new Date().toISOString();
+  const rawReferrer = sanitizeLeadText(body.referrer, 300);
+  const attribution = resolveServerLeadAttribution({
+    request,
+    rawAttribution: body.attribution,
+    directUtms: {
+      utmSource: sanitizeLeadText(body.utmSource, 80),
+      utmMedium: sanitizeLeadText(body.utmMedium, 80),
+      utmCampaign: sanitizeLeadText(body.utmCampaign, 120),
+      utmTerm: sanitizeLeadText(body.utmTerm, 120),
+      utmContent: sanitizeLeadText(body.utmContent, 120),
+    },
+    sourcePath,
+    referrer: rawReferrer,
+  });
 
   const notificationStatus = await sendLeadNotification({
     leadCode,
@@ -126,12 +141,12 @@ export async function POST(request: Request): Promise<Response> {
       consentAccepted: body.consentAccepted === true,
       consentTextSnapshot: sanitizeLeadText(body.consentTextSnapshot, 400),
       sourcePath,
-      referrer: sanitizeLeadText(body.referrer, 300),
-      utmSource: sanitizeLeadText(body.utmSource, 80),
-      utmMedium: sanitizeLeadText(body.utmMedium, 80),
-      utmCampaign: sanitizeLeadText(body.utmCampaign, 120),
-      utmTerm: sanitizeLeadText(body.utmTerm, 120),
-      utmContent: sanitizeLeadText(body.utmContent, 120),
+      referrer: rawReferrer,
+      utmSource: attribution.utmSource || "",
+      utmMedium: attribution.utmMedium || "",
+      utmCampaign: attribution.utmCampaign || "",
+      utmTerm: attribution.utmTerm || "",
+      utmContent: attribution.utmContent || "",
     },
   });
 
@@ -165,12 +180,17 @@ export async function POST(request: Request): Promise<Response> {
           consentTextSnapshot:
             sanitizeLeadText(body.consentTextSnapshot, 400) || null,
           sourcePath,
-          referrer: sanitizeLeadText(body.referrer, 300) || null,
-          utmSource: sanitizeLeadText(body.utmSource, 80) || null,
-          utmMedium: sanitizeLeadText(body.utmMedium, 80) || null,
-          utmCampaign: sanitizeLeadText(body.utmCampaign, 120) || null,
-          utmTerm: sanitizeLeadText(body.utmTerm, 120) || null,
-          utmContent: sanitizeLeadText(body.utmContent, 120) || null,
+          referrer: rawReferrer || null,
+          utmSource: attribution.utmSource,
+          utmMedium: attribution.utmMedium,
+          utmCampaign: attribution.utmCampaign,
+          utmTerm: attribution.utmTerm,
+          utmContent: attribution.utmContent,
+          landingPage: attribution.landingPage,
+          initialReferrer: attribution.initialReferrer,
+          attributionSchemaVersion: attribution.schemaVersion,
+          firstTouchAttribution: attribution.firstTouchAttribution,
+          latestTouchAttribution: attribution.latestTouchAttribution,
           crmSyncStatus: "pending",
           notificationStatus,
           submittedAt,

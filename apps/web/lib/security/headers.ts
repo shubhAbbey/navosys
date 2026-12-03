@@ -45,12 +45,18 @@ export function buildSecurityHeaders(
   ).join(" ");
 
   const imgSrc = Array.from(
-    new Set(["'self'", "data:", "blob:", mediaOrigins])
+    new Set([
+      "'self'",
+      "data:",
+      "blob:",
+      "https://www.google-analytics.com",
+      mediaOrigins,
+    ])
   ).join(" ");
 
   const scriptSrc = isProduction
-    ? "'self' 'unsafe-inline'"
-    : "'self' 'unsafe-inline' 'unsafe-eval'";
+    ? "'self' 'unsafe-inline' https://www.googletagmanager.com"
+    : "'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com";
 
   const csp = [
     "default-src 'self'",
